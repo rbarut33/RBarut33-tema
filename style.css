@@ -2,7 +2,7 @@
 Theme Name: Modern Defter Teması
 Description: RBarut33 Blogger temasının WordPress uyarlaması.
 Author: RBarut33
-Version: 1.220
+Version: 1.223
 Text Domain: rbarut33
 */
 
@@ -6368,3 +6368,27 @@ html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-wrap:not(.open) #y
 /* v1.220: liste kartında yorumlar kartın altında açılır */
 html:not(#_):not(#__):not(#___):not(#____) body .toc-item > .rb-inline-cm { display: block; height: auto; overflow: visible; padding: 8px 4px 4px; border-top: 1.5px dashed var(--kitap-renk); margin-top: 8px; }
 html:not(#_):not(#__):not(#___):not(#____) body .rb-inline-cm-go { display: inline-block; margin: 6px 0 2px; font: 700 .9rem var(--font); color: var(--kitap-renk); text-decoration: underline; }
+
+/* v1.221: yazma paneli ve liste içi yorum alanı sayfa arka planıyla bütünleşir; çerçeve/kenarlık yok. Balon ve avatar dokunulmaz. */
+html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-yazma,
+html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-yazma.rb-mode-reply {
+  background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}
+html:not(#_):not(#__):not(#___):not(#____) body .toc-item > .rb-inline-cm {
+  float: none !important; clear: both !important; width: 100% !important; box-sizing: border-box !important; flex: 0 0 auto !important;
+  position: relative !important; left: auto !important; top: auto !important; margin: 6px 0 0 !important; padding: 6px 0 2px !important;
+  border: 0 !important; background: transparent !important; box-shadow: none !important;
+}
+
+/* v1.223: yazma formu sabit değil. Yorumlar sayfada yerleşik kalır; form yalnızca "Yorum yap" / "Cevap ver" ile açılır, klavyeye bağlı ve harici durur. */
+html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-wrap #yorum-drawer-yazma:not(.rb-form-open) { display: none !important; }
+html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-yazma.rb-form-open {
+  display: block !important; position: fixed !important; order: 0 !important; top: auto !important; right: auto !important;
+  left: var(--rb-pl, 46px) !important; bottom: var(--rb-kb, 0px) !important; width: var(--rb-pw, 760px) !important; max-width: none !important;
+  margin: 0 !important; z-index: 10030 !important; background: var(--sayfa-renk) !important; border: 0 !important;
+  border-top: 2px solid var(--kitap-renk) !important; box-shadow: 0 -6px 18px rgba(0,0,0,.18) !important; padding: 6px 8px 8px !important;
+}
+html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-yazma.rb-form-open.rb-mode-reply { border-top-color: var(--koyu-yesil, #006400) !important; }
+html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-yazma .rb-form-x {
+  position: absolute; top: 2px; right: 6px; border: 0; background: none; color: var(--kitap-renk); font: 700 1.3rem/1 var(--font); cursor: pointer; padding: 2px 6px;
+}

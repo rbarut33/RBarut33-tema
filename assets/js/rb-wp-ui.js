@@ -602,12 +602,23 @@
     var head = bal.querySelector('.rb-bal-head'); if (head) head.insertAdjacentElement('afterend', d); else bal.insertBefore(d, bal.firstChild);
   }
   /* yanıt: tek ve ortak yazma alanı kullanılır; yanıtın kime gideceği orada tutulur, alan yanıt modunda yeşile döner */
+  /* v1.223: yazma formu sabit değil; "Yorum yap" / "Cevap ver" ile klavyenin üstünde harici panel olarak açılır */
+  function openForm() {
+    var y = document.getElementById('yorum-drawer-yazma'); if (!y) return;
+    y.classList.add('rb-form-open');
+    if (!y.querySelector('.rb-form-x')) {
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'rb-form-x'; x.setAttribute('aria-label', 'Formu kapat'); x.textContent = '×';
+      x.addEventListener('click', closeForm); y.insertBefore(x, y.firstChild);
+    }
+    var ta = y.querySelector('textarea[name=comment]');
+    if (ta) { try { ta.focus({ preventScroll: true }); } catch (er) { ta.focus(); } }
+  }
+  function closeForm() { var y = document.getElementById('yorum-drawer-yazma'); if (y) y.classList.remove('rb-form-open'); }
   function balTarget(bal, id, name) {
     var y = document.getElementById('yorum-drawer-yazma'); if (!y) return;
     var pi = y.querySelector('input[name=comment_parent]'); if (pi) pi.value = String(id || 0);
     document.dispatchEvent(new Event('rb-ctx-refresh'));
-    var ta = y.querySelector('textarea[name=comment]');
-    if (ta) { try { ta.focus({ preventScroll: true }); } catch (er) { ta.focus(); } }
+    openForm();
   }
   document.addEventListener('click', function (e) {
     var t = e.target;
@@ -1147,9 +1158,7 @@
       bar = document.createElement('div'); bar.id = 'rb-ctx'; bar.className = 'rb-ctx';
       bar.innerHTML = '<i class="fa-solid fa-book-bookmark" aria-hidden="true"></i><span></span><button type="button" class="rb-kb-go" aria-label="Klavyeyi aç">Yaz</button><button type="button" aria-label="Yanıtı iptal et" hidden>&times;</button>';
       y.insertBefore(bar, y.firstChild);
-      bar.querySelector('.rb-kb-go').addEventListener('click', function () {
-        var ta = y.querySelector('textarea[name=comment]'); if (ta) { try { ta.focus({ preventScroll: true }); } catch (er) { ta.focus(); } }
-      });
+      bar.querySelector('.rb-kb-go').addEventListener('click', function () { openForm(); });
       bar.querySelector('button').addEventListener('click', function () {
         var pi = y.querySelector('input[name=comment_parent]'); if (pi) pi.value = '0'; ctxBar();
       });
@@ -1175,7 +1184,7 @@
     var h = document.getElementById('comment-holder'); if (!h || h.querySelector(':scope > .rb-new-cm')) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'rb-new-cm';
     b.innerHTML = '<i class="fa-solid fa-pen" aria-hidden="true"></i> Yorum yap';
-    b.addEventListener('click', function () { var y = document.getElementById('yorum-drawer-yazma'); if (!y) return; var pi = y.querySelector('input[name=comment_parent]'); if (pi) pi.value = '0'; document.dispatchEvent(new Event('rb-ctx-refresh')); var ta = y.querySelector('textarea[name=comment]'); if (ta) { try { ta.focus({ preventScroll: true }); } catch (er) { ta.focus(); } } });
+    b.addEventListener('click', function () { var y = document.getElementById('yorum-drawer-yazma'); if (!y) return; var pi = y.querySelector('input[name=comment_parent]'); if (pi) pi.value = '0'; document.dispatchEvent(new Event('rb-ctx-refresh')); openForm(); });
     h.insertBefore(b, h.firstChild);
   }
   newBtn();

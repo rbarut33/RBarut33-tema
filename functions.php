@@ -208,8 +208,6 @@ function rbarut33_render_comments($comments, $parent = 0, $depth = 1, $tree = nu
     return $out;
 }
 
-// RBarut33: GitHub sürüm denetleyicisi
-require_once get_template_directory() . '/inc/github-updater.php';
 
 require_once get_template_directory() . '/inc/security.php';
 require_once get_template_directory() . '/inc/author.php';

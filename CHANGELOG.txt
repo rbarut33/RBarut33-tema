@@ -1,3 +1,13 @@
+1.223
+- Yazma formu sabit değil: "Yorum yap" ve "Cevap ver" ile klavyenin üstünde harici panel olarak açılır, kapatma düğmesi vardır. Yorumlar sayfada yerleşik kalır.
+
+1.222
+- GitHub sürüm denetleyicisi kaldırıldı (inc/github-updater.php). Tema artık dış sunucu sorgusu yapmıyor.
+
+1.221
+- Yorum yazma alanının çerçevesi ve gölgesi kaldırıldı; sayfa arka planıyla bütünleşir.
+- Liste kartındaki yorum alanı kendi kartının içinde, yüzen görsel düzenin dışında açılır; kenarlığı kaldırıldı.
+
 1.220
 - Liste kartındaki yorum düğmesi yorumları kartın altında açar (pencere yok), tekrar basınca kapanır.
 

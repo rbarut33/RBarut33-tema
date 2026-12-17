@@ -117,7 +117,7 @@ add_action('admin_init', function () {
     if ($f === 'admin-post.php' || current_user_can('publish_posts')) {
         return;
     }
-    wp_safe_redirect(home_url('/'));
+    wp_safe_redirect(wp_login_url(admin_url(), true));
     exit;
 });
 

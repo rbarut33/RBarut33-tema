@@ -66,6 +66,12 @@ add_action('wp_head', function () {
         echo '<meta property="og:url" content="' . esc_url($c['url']) . "\">\n";
         echo '<meta property="og:site_name" content="' . $e($c['name']) . "\">\n";
         if ($c['image']) { echo '<meta property="og:image" content="' . esc_url($c['image']) . "\">\n"; }
+        if ($c['image']) { echo '<meta property="og:image:alt" content="' . $e($c['title']) . "\">\n"; }
+        if ($c['type'] === 'article' && is_singular('post')) {
+            $cats = get_the_category(get_queried_object_id());
+            if ($cats) { echo '<meta property="article:section" content="' . $e($cats[0]->name) . "\">\n"; }
+            foreach ((array) get_the_tags(get_queried_object_id()) as $tg) { if ($tg && !is_wp_error($tg)) { echo '<meta property="article:tag" content="' . $e($tg->name) . "\">\n"; } }
+        }
         if ($c['type'] === 'article' && $c['extra']) {
             echo '<meta property="article:published_time" content="' . $e($c['extra']['published']) . "\">\n";
             echo '<meta property="article:modified_time" content="' . $e($c['extra']['modified']) . "\">\n";
@@ -84,9 +90,17 @@ add_action('wp_head', function () {
         $graph[] = array('@type' => 'WebSite', '@id' => home_url('/#site'), 'url' => home_url('/'), 'name' => $c['name'], 'inLanguage' => 'tr-TR', 'publisher' => array('@id' => home_url('/#org')),
             'potentialAction' => array('@type' => 'SearchAction', 'target' => home_url('/?s={search_term_string}'), 'query-input' => 'required name=search_term_string'));
         if (is_singular('post')) {
+            $rb_pid = get_queried_object_id(); $rb_cats = get_the_category($rb_pid);
+            $bc = array(array('@type' => 'ListItem', 'position' => 1, 'name' => $c['name'], 'item' => home_url('/')));
+            if ($rb_cats) { $bc[] = array('@type' => 'ListItem', 'position' => 2, 'name' => $rb_cats[0]->name, 'item' => get_category_link($rb_cats[0]->term_id)); }
+            $bc[] = array('@type' => 'ListItem', 'position' => count($bc) + 1, 'name' => $c['title'], 'item' => $c['url']);
+            $graph[] = array('@type' => 'BreadcrumbList', '@id' => $c['url'] . '#breadcrumb', 'itemListElement' => $bc);
+            $rb_kw = wp_get_post_tags($rb_pid, array('fields' => 'names'));
             $graph[] = array_filter(array('@type' => 'BlogPosting', '@id' => $c['url'] . '#post', 'mainEntityOfPage' => $c['url'], 'headline' => $c['title'], 'description' => $c['desc'],
                 'datePublished' => $c['extra']['published'], 'dateModified' => $c['extra']['modified'], 'inLanguage' => 'tr-TR',
-                'author' => array('@type' => 'Person', 'name' => $c['extra']['author']), 'publisher' => array('@id' => home_url('/#org')), 'image' => $c['image'] ?: null));
+                'author' => array('@type' => 'Person', 'name' => $c['extra']['author'], 'url' => get_author_posts_url((int) get_queried_object()->post_author)), 'publisher' => array('@id' => home_url('/#org')), 'image' => $c['image'] ?: null,
+                'commentCount' => (int) get_comments_number($rb_pid), 'articleSection' => $rb_cats ? $rb_cats[0]->name : null, 'keywords' => $rb_kw ? implode(', ', $rb_kw) : null,
+                'wordCount' => str_word_count(wp_strip_all_tags(get_post_field('post_content', $rb_pid)))));
         } else {
             $graph[] = array('@type' => 'WebPage', '@id' => $c['url'] . '#page', 'url' => $c['url'], 'name' => $c['title'], 'description' => $c['desc'], 'isPartOf' => array('@id' => home_url('/#site')), 'inLanguage' => 'tr-TR');
         }

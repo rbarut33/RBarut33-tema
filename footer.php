@@ -73,26 +73,33 @@ if ($rb_in) {
       <?php if ($rb_can_adm && is_singular('post') && (int) get_post_field('post_author', get_the_ID()) !== (int) $rb_cu->ID) : ?><a class="mp-link rb-warn" href="#" role="button" data-kind="post" data-ref="<?php echo (int) get_the_ID(); ?>" data-uid="<?php echo (int) get_post_field('post_author', get_the_ID()); ?>" data-name="<?php echo esc_attr(get_the_author_meta('display_name', get_post_field('post_author', get_the_ID()))); ?>"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Bu yazının yazarını uyar</a><?php endif; ?>
       <?php if ($rb_can_adm && is_singular() && current_user_can('edit_post', get_the_ID())) : ?><a class="mp-link" href="<?php echo esc_url(get_edit_post_link(get_the_ID())); ?>"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Bu sayfayı düzenle</a><?php endif; ?>
       <?php if ($rb_can_adm) :
-        /* Simgeler WordPress'in kendi yönetim menüsündeki dashicons adlarıdır; WordPress'te simgesi olmayan (alt menü) öğelerde simge yok */
+        /* Yönetim paneli: WordPress'in sol menüsünün aynısı; simgeler yönetim ekranıyla ortak (temanın kendi simgeleri). Ağ isteği yapılmaz. */
         $rb_adm = array(
-          array('index.php', 'Panel', 'dashicons-dashboard', 'read'),
-          array('edit.php', 'Yazılar', 'dashicons-admin-post', 'edit_posts'),
-          array('post-new.php', 'Yeni yazı ekle', '', 'edit_posts'),
-          array('edit.php?post_type=page', 'Sayfalar', 'dashicons-admin-page', 'edit_pages'),
-          array('upload.php', 'Medya', 'dashicons-admin-media', 'upload_files'),
-          array('edit-comments.php', 'Yorumlar', 'dashicons-admin-comments', 'moderate_comments'),
-          array('edit-tags.php?taxonomy=category', 'Kategoriler', '', 'manage_categories'),
-          array('themes.php', 'Temalar', 'dashicons-admin-appearance', 'switch_themes'),
-          array('plugins.php', 'Eklentiler', 'dashicons-admin-plugins', 'activate_plugins'),
-          array('users.php', 'Kullanıcılar', 'dashicons-admin-users', 'list_users'),
-          array('tools.php', 'Araçlar', 'dashicons-admin-tools', 'edit_posts'),
-          array('options-general.php', 'Ayarlar', 'dashicons-admin-settings', 'manage_options'),
-        ); ?>
+          array('index.php', 'Başlangıç', 'fa-gauge-high', 'read', array()),
+          array('edit.php', 'Yazılar', 'fa-thumbtack', 'edit_posts', array(array('edit.php', 'Tüm yazılar', '', 'edit_posts'), array('post-new.php', 'Yeni ekle', 'fa-plus', 'edit_posts'), array('edit-tags.php?taxonomy=category', 'Kategoriler', '', 'manage_categories'), array('edit-tags.php?taxonomy=post_tag', 'Etiketler', '', 'manage_categories'))),
+          array('upload.php', 'Ortamlar', 'fa-photo-film', 'upload_files', array(array('upload.php', 'Kütüphane', '', 'upload_files'), array('media-new.php', 'Yükle', 'fa-cloud-arrow-up', 'upload_files'))),
+          array('edit.php?post_type=page', 'Sayfalar', 'fa-file-lines', 'edit_pages', array(array('edit.php?post_type=page', 'Tüm sayfalar', '', 'edit_pages'), array('post-new.php?post_type=page', 'Yeni ekle', 'fa-plus', 'edit_pages'))),
+          array('edit-comments.php', 'Yorumlar', 'fa-comments', 'moderate_comments', array()),
+          array('themes.php', 'Görünüm', 'fa-paintbrush', 'switch_themes', array(array('themes.php', 'Temalar', '', 'switch_themes'), array('theme-install.php?tab=upload', 'Yükle', 'fa-cloud-arrow-up', 'install_themes'), array('theme-install.php', 'Ekle', 'fa-magnifying-glass', 'install_themes'), array('customize.php', 'Özelleştir', '', 'customize'))),
+          array('plugins.php', 'Eklentiler', 'fa-plug', 'activate_plugins', array(array('plugins.php', 'Kurulu eklentiler', '', 'activate_plugins'), array('plugin-install.php?tab=upload', 'Yükle', 'fa-cloud-arrow-up', 'install_plugins'), array('plugin-install.php', 'Ekle', 'fa-magnifying-glass', 'install_plugins'))),
+          array('users.php', 'Kullanıcılar', 'fa-users', 'list_users', array(array('users.php', 'Tüm kullanıcılar', '', 'list_users'), array('user-new.php', 'Yeni ekle', 'fa-plus', 'create_users'), array('profile.php', 'Profilim', '', 'read'))),
+          array('tools.php', 'Araçlar', 'fa-wrench', 'edit_posts', array()),
+          array('options-general.php', 'Ayarlar', 'fa-sliders', 'manage_options', array(array('options-general.php', 'Genel', '', 'manage_options'), array('options-writing.php', 'Yazma', '', 'manage_options'), array('options-reading.php', 'Okuma', '', 'manage_options'), array('options-discussion.php', 'Tartışma', '', 'manage_options'), array('options-media.php', 'Ortamlar', '', 'manage_options'), array('options-permalink.php', 'Kalıcı bağlantılar', '', 'manage_options'))),
+        );
+        $rb_ic = function ($c) { return $c !== '' ? '<i class="fa-solid ' . esc_attr($c) . ' mp-ic" aria-hidden="true"></i>' : ''; };
+      ?>
       <details class="mp-acc"><summary><i class="fa-solid fa-gear" aria-hidden="true"></i> Yönetim paneli <i class="fa-solid fa-chevron-down mp-chv" aria-hidden="true"></i></summary>
         <div class="mp-acc-l">
-          <?php if (current_user_can('manage_options')) : ?><a class="mp-link" href="https://wasmer.io/apps" target="_blank" rel="noopener noreferrer">Ana panel (hosting)</a><?php endif; ?>
-          <div class="mp-acc-l mp-adm-dyn" id="rb-adm-dyn" data-admin="<?php echo esc_url(admin_url('/')); ?>">
-          <?php foreach ($rb_adm as $a) { if (current_user_can($a[3])) : ?><a class="mp-link" href="<?php echo esc_url(admin_url($a[0])); ?>" target="_blank" rel="noopener"><?php if ($a[2] !== '') : ?><span class="mp-ic dashicons <?php echo esc_attr($a[2]); ?>" aria-hidden="true"></span><?php endif; ?> <?php echo esc_html($a[1]); ?></a><?php endif; } ?>
+          <?php if (current_user_can('manage_options')) : ?><a class="mp-link" href="https://app.tinkerhost.net/account/th5_43701246" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-cloud mp-ic" aria-hidden="true"></i> Hosting paneli</a><?php endif; ?>
+          <div class="mp-acc-l mp-adm-dyn" id="rb-adm-dyn" data-static="1">
+          <?php foreach ($rb_adm as $a) { if (!current_user_can($a[3])) { continue; }
+            $subs = array(); foreach ($a[4] as $sb) { if (current_user_can($sb[3])) { $subs[] = $sb; } }
+            if (count($subs) > 1) : ?>
+            <details class="mp-acc mp-sub-acc"><summary><?php echo $rb_ic($a[2]); ?> <?php echo esc_html($a[1]); ?> <i class="fa-solid fa-chevron-down mp-chv" aria-hidden="true"></i></summary>
+              <div class="mp-acc-l mp-sub-l"><?php foreach ($subs as $sb) : ?><a class="mp-link mp-sublink" href="<?php echo esc_url(admin_url($sb[0])); ?>" target="_blank" rel="noopener"><?php echo $rb_ic($sb[2]); ?> <?php echo esc_html($sb[1]); ?></a><?php endforeach; ?></div>
+            </details>
+            <?php else : ?><a class="mp-link" href="<?php echo esc_url(admin_url($a[0])); ?>" target="_blank" rel="noopener"><?php echo $rb_ic($a[2]); ?> <?php echo esc_html($a[1]); ?></a><?php endif;
+          } ?>
           </div>
         </div>
       </details>

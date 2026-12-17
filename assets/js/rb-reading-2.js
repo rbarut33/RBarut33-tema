@@ -130,6 +130,7 @@
 
   function injectStars() {
     document.querySelectorAll('.toc-item').forEach(function (c) {
+      if (c.querySelector(':scope > .rb-inline-cm')) { c.style.setProperty('padding-bottom', '0px', 'important'); c.style.setProperty('--rb-hb', '0px'); return; }
       var row = c.querySelector('.toc-title-row');
       if (!row) return;
       var title = row.querySelector('.toc-item-title');
@@ -452,23 +453,87 @@
   }
   /* yüzde her zaman görünür; Blogger yorum formu yalnızca %100 okunduysa oluşturulur */
   function cmAjax() { return (window.rbWpUi && window.rbWpUi.ajaxUrl) || '/wp-admin/admin-ajax.php'; }
-  /* liste kartında yorumlar kartın altında açılır (pencere yok); tekrar basınca kapanır */
+  /* v1.224: liste kartındaki yorum paneli HER KONUNUN KENDİ KARTININ içinde açılır.
+     - Panel, tıklanan düğmenin ait olduğu .toc-item kartına eklenir (data-owner = yazı no); başka karta ya da gövdeye geçmez.
+     - Aynı anda tek panel açıktır; yenisi açılınca önceki kendi kartında kapanır (kimlikler çakışmaz).
+     - Yanıtlar panelin içinde, yorumun altında açılır (yüzen balon yok). Yazmak için yazının yorum bölümüne gidilir. */
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function cmCloseAll(except) {
+    document.querySelectorAll('.toc-item > .rb-inline-cm').forEach(function (bx) {
+      if (bx === except) return;
+      var cd = bx.parentNode; bx.remove();
+      var bt = cd && cd.querySelector('.rb-cm[aria-expanded="true"]'); if (bt) bt.setAttribute('aria-expanded', 'false');
+    });
+  }
+  function cmRelayout() { try { grid(); } catch (e) {} }
   function cmOpen(btn) {
     var card = btn.closest('.toc-item'), info = card ? cardInfo(card) : { u: '' };
-    var id = btn.getAttribute('data-id') || '', url = btn.getAttribute('data-url') || info.u || '/';
-    if (!card) { location.href = url + '#yorumlar'; return; }
-    var box = card.querySelector(':scope > .rb-inline-cm');
-    if (box) { box.remove(); return; }
-    box = document.createElement('div'); box.className = 'rb-inline-cm';
-    var list = document.createElement('div'); list.className = 'rb-inline-cm-list';
-    list.innerHTML = '<span class="rb-mini-load" role="status" aria-label="Yükleniyor"><i></i><i></i><i></i></span>';
-    var go = document.createElement('a'); go.className = 'rb-inline-cm-go'; go.href = url + '#yorumlar'; go.textContent = 'Yazmak için yazıya git';
-    box.appendChild(list); box.appendChild(go); card.appendChild(box);
+    var id = btn.getAttribute('data-id') || (card && card.getAttribute('data-post-id')) || '', url = btn.getAttribute('data-url') || (card && card.getAttribute('data-post-url')) || info.u || '/';
+    if (!card || !id) { location.href = url + '#yorumlar'; return; }
+    var mine = null, kids = card.children;
+    for (var i = 0; i < kids.length; i++) { if (kids[i].classList && kids[i].classList.contains('rb-inline-cm')) { mine = kids[i]; break; } }
+    if (mine) { mine.remove(); btn.setAttribute('aria-expanded', 'false'); cmRelayout(); return; }
+    cmCloseAll(null);
+    var box = document.createElement('div'); box.className = 'rb-inline-cm'; box.setAttribute('data-owner', id);
+    box.innerHTML = '<div class="rb-icm-list"><div id="yorum-drawer-wrap" class="rb-list rb-inline-wrap"><div id="yorum-drawer" class="open rb-inline-drawer" role="region" aria-label="Yorumlar"><div id="yorum-drawer-body"><div class="yorum-drawer-inner" id="yorum-liste-container"><div id="comment-holder"><img class="rb-wp-spin" src="' + ((window.rbWpUi && window.rbWpUi.spinner) || '/wp-includes/images/spinner-2x.gif') + '" width="20" height="20" alt="Yükleniyor"></div></div></div></div></div></div>';
+    card.appendChild(box); btn.setAttribute('aria-expanded', 'true');
+    var holder = box.querySelector('#comment-holder');
+    cmRelayout();
+    function setCount(n) { [].slice.call(btn.childNodes).forEach(function (x) { if (x.nodeType === 3) x.remove(); }); var sp = btn.querySelector('span'); if (sp) sp.textContent = n; else btn.appendChild(document.createTextNode(' ' + n)); btn.setAttribute('data-n', n); btn.setAttribute('aria-label', 'Yorumlar: ' + n); }
+    function buildForm(me) {
+      var f = document.createElement('form'); f.className = 'rb-icm-form'; f.noValidate = true;
+      var guest = !me.in;
+      f.innerHTML = (guest ? '<input type="text" name="author" placeholder="Adınız" autocomplete="name" maxlength="80" required><input type="email" name="email" placeholder="E-posta (yayımlanmaz)" autocomplete="email" maxlength="100" required>' : '<div class="rb-icm-as">' + esc(me.name || '') + ' olarak yorum yazıyorsun</div>')
+        + '<textarea name="comment" rows="3" placeholder="Yorumunu yaz…" maxlength="3000" required></textarea>'
+        + '<div class="rb-icm-row"><span class="rb-icm-msg" role="status" aria-live="polite"></span><button type="submit" class="rb-icm-send"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Gönder</button></div>'
+        + '<input type="hidden" name="comment_post_ID" value="' + esc(id) + '"><input type="hidden" name="comment_parent" value="0"><input type="hidden" name="action" value="rbarut33_cm_post">'
+        + (guest ? '<input type="hidden" name="wp-comment-cookies-consent" value="yes">' : '');
+      if (guest) { f.author.value = me.name || ''; f.email.value = me.email || ''; }
+      var msg = f.querySelector('.rb-icm-msg'), sb = f.querySelector('.rb-icm-send');
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!f.comment.value.trim()) { msg.textContent = 'Yorum boş olamaz.'; f.comment.focus(); return; }
+        if (guest && (!f.author.value.trim() || !/.+@.+\..+/.test(f.email.value))) { msg.textContent = 'Ad ve geçerli e-posta gerekli.'; return; }
+        sb.disabled = true; msg.textContent = 'Gönderiliyor…';
+        fetch(cmAjax(), { method: 'POST', body: new FormData(f), credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+          sb.disabled = false;
+          if (j && j.success) {
+            holder.innerHTML = j.data.list || ''; setCount(j.data.n); f.comment.value = '';
+            msg.textContent = j.data.ok ? 'Yorumun eklendi.' : 'Yorumun onay bekliyor.'; cmRelayout();
+          } else { msg.textContent = (j && j.data && j.data.m) || 'Yorum gönderilemedi.'; }
+        }).catch(function () { sb.disabled = false; msg.textContent = 'Bağlantı hatası, tekrar dene.'; });
+      });
+      return f;
+    }
     fetch(cmAjax() + '?action=rbarut33_cm&id=' + encodeURIComponent(id), { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
-      .then(function (j) { list.innerHTML = (j && j.success && j.data.n) ? j.data.list : '<p class="rb-cm-msg">Henüz yorum yok.</p>'; })
-      .catch(function () { list.innerHTML = '<p class="rb-cm-msg">Yorumlar yüklenemedi.</p>'; });
+      .then(function (j) {
+        if (!box.isConnected) return;
+        if (j && j.success && j.data.n) { holder.innerHTML = j.data.list; }
+        else { holder.innerHTML = '<p class="rb-cm-msg rb-cm-first">Henüz yorum yok.</p>'; }
+        if (j && j.success && j.data.open) { box.appendChild(buildForm(j.data.me || { in: false })); }
+        else { var c = document.createElement('p'); c.className = 'rb-cm-msg'; c.textContent = 'Bu konuda yorumlar kapalı.'; box.appendChild(c); }
+        cmRelayout();
+      })
+      .catch(function () { if (box.isConnected) { holder.innerHTML = '<p class="rb-cm-msg">Yorumlar yüklenemedi.</p>'; cmRelayout(); } });
   }
+  /* panel içindeki "N Cevap" düğmesi: yanıtlar yorumun altında, panelin içinde açılır (yüzen balon ve gövdeye taşıma yok) */
+  document.addEventListener('click', function (e) {
+    var cv = e.target.closest && e.target.closest('.rb-inline-cm .rb-cv'); if (!cv) return;
+    e.preventDefault(); e.stopPropagation();
+    var li = cv.closest('li.comment'), bal = li && li.querySelector(':scope > .rb-bal'); if (!bal) return;
+    var open = bal.hidden;
+    bal.classList.add('rb-bal-inline'); bal.hidden = !open;
+    var old = bal.querySelector('.rb-bal-first'); if (old) old.remove();
+    cv.setAttribute('aria-expanded', open ? 'true' : 'false');
+    cmRelayout();
+  }, true);
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest && e.target.closest('.rb-inline-cm .rb-bal-x'); if (!x) return;
+    e.preventDefault(); e.stopPropagation();
+    var bal = x.closest('.rb-bal'); if (bal) { bal.hidden = true; var li = bal.closest('li.comment'), cv = li && li.querySelector('.rb-cv'); if (cv) cv.setAttribute('aria-expanded', 'false'); }
+    cmRelayout();
+  }, true);
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.rb-cm'); if (!b) return;
     if (b.disabled || b.getAttribute('data-comments-closed') === '1') { e.preventDefault(); e.stopPropagation(); return; }

@@ -124,10 +124,11 @@
     var b = e.target.closest && e.target.closest('.rb-quote'); if (!b) return;
     e.preventDefault();
     var blk = b.closest('.comment-block'), c = blk && blk.querySelector('.comment-content');
+    if (window.rbOpenForm && document.getElementById('yorum-drawer-yazma')) { var pi0 = document.querySelector('#yorum-drawer-yazma input[name=comment_parent]'); if (pi0 && !document.getElementById('yorum-drawer-yazma').classList.contains('rb-form-open')) pi0.value = '0'; document.dispatchEvent(new Event('rb-ctx-refresh')); window.rbOpenForm(); }
     var f = findForm(), box = f && f.closest('#yorum-form-container, #yorum-drawer-yazma, #respond');
     var old = blk && blk.querySelector('.rb-reply-hint'); if (old) old.remove();
     if (!f || (box && box.offsetParent === null)) {
-      if (blk) { var m = document.createElement('span'); m.className = 'rb-reply-hint'; m.textContent = 'Alıntı yapabilmek için konuyu sonuna kadar okumalısın.'; blk.appendChild(m); }
+      if (blk) { var m = document.createElement('span'); m.className = 'rb-reply-hint'; m.textContent = 'Alıntı yapmak için yorum formu açılamadı. Yorumlar bu konuya kapalı olabilir.'; blk.appendChild(m); }
       return;
     }
     var name = (blk.getAttribute('data-name') || 'Okur').replace(/[\[\]]/g, ''), txt = (c ? c.textContent : '').replace(/^\s*Onay bekliyor\.\s*/, '').replace(/Yorumunuz onay bekliyor\./, '').trim().replace(/\s+/g, ' ').slice(0, 240);

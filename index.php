@@ -8,11 +8,11 @@ if (!$rb_current) { $rb_current = 1; }
 <?php if (have_posts()) : ?>
   <div class="post-title-container item-page">
     <?php if ($rb_current > 1) : ?><a class="title-nav-icon prev" href="<?php echo esc_url(get_previous_posts_page_link()); ?>" title="Daha Yeni Konular" aria-label="Daha Yeni Konular"><i class="fa-solid fa-chevron-left"></i></a><?php endif; ?>
-    <h1 class="entry-title">
+    <?php $rb_h = is_front_page() ? 'h2' : 'h1'; ?><<?php echo $rb_h; ?> class="entry-title">
       <?php if (is_search()) : ?>Arama Sonuçları: <?php echo esc_html(get_search_query()); ?>
       <?php elseif (is_archive()) : ?><?php the_archive_title(); ?>
       <?php else : ?>İÇİNDEKİLER<?php endif; ?>
-    </h1>
+    </<?php echo $rb_h; ?>>
     <?php if ($rb_current < $rb_total) : ?><a class="title-nav-icon next" href="<?php echo esc_url(get_next_posts_page_link()); ?>" title="Daha Eski Konular" aria-label="Daha Eski Konular"><i class="fa-solid fa-chevron-right"></i></a><?php endif; ?>
   </div>
   <?php $rb_terms = is_search() ? rbarut33_search_terms() : array(); ?>
@@ -32,6 +32,8 @@ if (!$rb_current) { $rb_current = 1; }
         <div class="toc-right-wrapper">
           <div class="toc-meta-row">
             <span class="rb-card-progress rb-bdg" aria-label="Okuma durumu"></span>
+            <span class="rb-row-br" aria-hidden="true"></span>
+            <time class="rb-card-date" datetime="<?php echo esc_attr(get_the_date('c')); ?>"><?php echo esc_html(get_the_date('j F Y')); ?></time>
             <button class="rb-cm" title="Yorumlar" type="button" aria-label="Yorumlar: <?php echo (int) get_comments_number(); ?>" data-id="<?php the_ID(); ?>"><i class="fa-solid fa-comments" aria-hidden="true"></i> <?php echo (int) get_comments_number(); ?></button>
             <?php $rb_cats = get_the_category(); if ($rb_cats) : ?>
             <div class="toc-tags-row">

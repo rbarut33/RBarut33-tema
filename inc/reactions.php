@@ -171,39 +171,47 @@ function rbarut33_fb_counts($pid) {
     return $c;
 }
 
+/* Oy sahibi: üye ise kullanıcı no, ziyaretçi ise IP+tarayıcıdan türetilen anonim anahtar */
+function rbarut33_fb_key() {
+    $u = get_current_user_id();
+    if ($u) { return $u; }
+    $ip = isset($_SERVER['REMOTE_ADDR']) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+    $ua = isset($_SERVER['HTTP_USER_AGENT']) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
+    return 'g' . substr(wp_hash($ip . '|' . $ua), 0, 16);
+}
 function rbarut33_fb_html($pid) {
     $pid = (int) $pid;
     if (!$pid) { return ''; }
     static $script_done = false;
     $c = rbarut33_fb_counts($pid);
     $d = rbarut33_fb_data($pid);
-    $me = get_current_user_id();
-    $mine = ($me && isset($d['u'][$me])) ? $d['u'][$me] : '';
-    $dis = $me ? '' : ' disabled';
+    $me = rbarut33_fb_key();
+    $mine = isset($d['u'][$me]) ? $d['u'][$me] : '';
+    $dis = '';
     $html = '<div class="rb-fb" data-pid="' . $pid . '" data-nonce="' . esc_attr(wp_create_nonce('rbarut33_fb')) . '">';
-    $html .= '<div class="rb-fb-btns"' . ($me ? '' : ' title="Oy vermek için giriş yapmalısın."') . '>';
+    $html .= '<div class="rb-fb-btns">';
     $html .= '<button type="button" class="rb-fb-b rb-fb-f' . ($mine === 'f' ? ' on' : '') . '" data-v="f" title="Faydalı" aria-label="Faydalı (' . $c['f'] . ')"' . $dis . '><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i><b>' . $c['f'] . '</b></button>';
     $html .= '<button type="button" class="rb-fb-b rb-fb-g' . ($mine === 'g' ? ' on' : '') . '" data-v="g" title="Gereksiz" aria-label="Gereksiz (' . $c['g'] . ')"' . $dis . '><i class="fa-solid fa-thumbs-down" aria-hidden="true"></i><b>' . $c['g'] . '</b></button>';
     $html .= '</div></div>';
     if (!$script_done) {
         $script_done = true;
-        $html .= '<script>(function(){var u=' . wp_json_encode(admin_url('admin-ajax.php')) . ';'
+        $html .= '<script>(function(){var u=' . wp_json_encode(admin_url('admin-ajax.php', 'relative')) . ';'
             . 'document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest(".rb-fb-b");'
             . 'if(!b||b.disabled)return;var box=b.closest(".rb-fb");var fd=new FormData();'
             . 'fd.append("action","rbarut33_fb");fd.append("pid",box.dataset.pid);fd.append("v",b.dataset.v);'
             . 'fd.append("_ajax_nonce",box.dataset.nonce);'
             . 'fetch(u,{method:"POST",body:fd,credentials:"same-origin"}).then(function(r){return r.json();})'
-            . '.then(function(j){if(j&&j.success&&j.data&&j.data.html){box.outerHTML=j.data.html;}});});})();</script>';
+            . '.then(function(j){if(j&&j.success&&j.data&&j.data.html){box.outerHTML=j.data.html;}else{var m=(j&&j.data&&j.data.m)||\"Oy kaydedilemedi.\";box.setAttribute(\"title\",m);var t=document.createElement(\"span\");t.className=\"rb-fb-msg\";t.textContent=m;box.appendChild(t);setTimeout(function(){t.remove();},3500);}}).catch(function(){var t=document.createElement(\"span\");t.className=\"rb-fb-msg\";t.textContent=\"Bağlantı hatası, tekrar dene.\";box.appendChild(t);setTimeout(function(){t.remove();},3500);});});})();</script>';
     }
     return $html;
 }
 
 function rbarut33_fb_ajax() {
-    check_ajax_referer('rbarut33_fb');
-    $me = get_current_user_id();
-    if (!$me) {
-        wp_send_json_error(array('m' => 'Giriş gerekli.'), 403);
+    $logged = is_user_logged_in();
+    if ($logged && !check_ajax_referer('rbarut33_fb', '_ajax_nonce', false)) {
+        wp_send_json_error(array('m' => 'Oturum süresi dolmuş, sayfayı yenile.'), 403);
     }
+    $me = rbarut33_fb_key();
     $pid = isset($_POST['pid']) ? (int) $_POST['pid'] : 0;
     $v = isset($_POST['v']) ? sanitize_key(wp_unslash($_POST['v'])) : '';
     $p = $pid ? get_post($pid) : null;
@@ -211,15 +219,12 @@ function rbarut33_fb_ajax() {
         wp_send_json_error(array('m' => 'Geçersiz istek.'), 400);
     }
     $d = rbarut33_fb_data($pid);
-    if (isset($d['u'][$me]) && $d['u'][$me] === $v) {
-        unset($d['u'][$me]);
-    } else {
-        $d['u'][$me] = $v;
-    }
+    if (isset($d['u'][$me]) && $d['u'][$me] === $v) { unset($d['u'][$me]); } else { $d['u'][$me] = $v; }
     update_post_meta($pid, 'rb_fb', $d);
     wp_send_json_success(array('html' => rbarut33_fb_html($pid)));
 }
 add_action('wp_ajax_rbarut33_fb', 'rbarut33_fb_ajax');
+add_action('wp_ajax_nopriv_rbarut33_fb', 'rbarut33_fb_ajax');
 
 /* Yönetim: yazı düzenleme ekranında kimin ne oy verdiği (yalnızca yöneticiler görür) */
 function rbarut33_fb_metabox($post) {
@@ -232,8 +237,8 @@ function rbarut33_fb_metabox($post) {
     }
     echo '<ul style="margin:0;padding-left:16px">';
     foreach ($d['u'] as $uid => $v) {
-        $u = get_userdata((int) $uid);
-        $ad = $u ? $u->display_name . ' (' . $u->user_login . ')' : 'Silinmiş üye #' . (int) $uid;
+        $u = is_numeric($uid) ? get_userdata((int) $uid) : false;
+        $ad = $u ? $u->display_name . ' (' . $u->user_login . ')' : (is_numeric($uid) ? 'Silinmiş üye #' . (int) $uid : 'Ziyaretçi');
         echo '<li>' . esc_html($ad) . ' — ' . ($v === 'f' ? 'Faydalı' : 'Gereksiz') . '</li>';
     }
     echo '</ul>';

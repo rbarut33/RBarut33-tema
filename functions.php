@@ -20,23 +20,22 @@ add_action('after_setup_theme', 'rbarut33_setup');
 
 function rbarut33_assets() {
     $version = wp_get_theme()->get('Version') . '.' . (int) @filemtime(get_template_directory() . '/style.css');
-    wp_enqueue_style('rbarut33-style', get_stylesheet_uri(), array(), $version);
+    $rb_css = rbarut33_asset_rel('style.css');
+    wp_enqueue_style('rbarut33-style', $rb_css === 'style.css' ? get_stylesheet_uri() : get_template_directory_uri() . '/' . $rb_css, array(), $version);
     wp_enqueue_style('font-awesome', get_template_directory_uri() . '/ikonlar/fa.css', array(), $version);
 
     $previous = array();
     foreach (array('rb-main-1', 'rb-main-2', 'rb-main-3', 'rb-main-5', 'rb-reading-1', 'rb-reading-2', 'rb-reading-3') as $handle) {
-        wp_enqueue_script($handle, get_template_directory_uri() . '/assets/js/' . $handle . '.js', $previous, $version, true);
+        wp_enqueue_script($handle, get_template_directory_uri() . '/' . rbarut33_asset_rel('assets/js/' . $handle . '.js'), $previous, $version, true);
         $previous = array($handle);
     }
-    if (is_singular() && comments_open() && get_option('thread_comments')) {
-        wp_enqueue_script('comment-reply');
-    }
-    wp_enqueue_script('rbarut33-consent', get_template_directory_uri() . '/assets/js/rb-consent.js', array(), $version, true);
-    wp_enqueue_script('rbarut33-wp-ui', get_template_directory_uri() . '/assets/js/rb-wp-ui.js', $previous, $version, true);
-    wp_enqueue_script('rbarut33-actions', get_template_directory_uri() . '/assets/js/rb-actions.js', array(), $version, true);
-    wp_enqueue_script('rbarut33-community', get_template_directory_uri() . '/assets/js/rb-community.js', array('rbarut33-wp-ui'), $version, true);
+    wp_enqueue_script('rbarut33-consent', get_template_directory_uri() . '/' . rbarut33_asset_rel('assets/js/rb-consent.js'), array(), $version, true);
+    wp_enqueue_script('rbarut33-wp-ui', get_template_directory_uri() . '/' . rbarut33_asset_rel('assets/js/rb-wp-ui.js'), $previous, $version, true);
+    wp_enqueue_script('rbarut33-actions', get_template_directory_uri() . '/' . rbarut33_asset_rel('assets/js/rb-actions.js'), array(), $version, true);
+    wp_enqueue_script('rbarut33-community', get_template_directory_uri() . '/' . rbarut33_asset_rel('assets/js/rb-community.js'), array('rbarut33-wp-ui'), $version, true);
     wp_localize_script('rbarut33-wp-ui', 'rbWpUi', array(
         'ajaxUrl' => admin_url('admin-ajax.php'),
+        'spinner' => includes_url('images/spinner-2x.gif'),
         'swUrl' => rbarut33_pwa_url('sw'),
         'memberNonce' => wp_create_nonce('rb_member'),
         'reactNonce' => wp_create_nonce('rb_react'),
@@ -221,6 +220,7 @@ require_once get_template_directory() . '/inc/menulinks.php';
 require_once get_template_directory() . '/inc/subscribe.php';
 require_once get_template_directory() . '/inc/head-tags.php';
 require_once get_template_directory() . '/inc/seo.php';
+require_once get_template_directory() . '/inc/perf-seo.php';
 require_once get_template_directory() . '/inc/shortcodes.php';
 require_once get_template_directory() . '/inc/blogger-feed.php';
 require_once get_template_directory() . '/inc/maintenance.php';
@@ -274,24 +274,28 @@ function rbarut33_cm_ajax() {
     }
     $cs = rbarut33_get_comments($pid);
     $list = $cs ? '<ol class="comment-thread">' . rbarut33_render_comments($cs) . '</ol>' : '';
-    $form = '';
     $open = comments_open($pid);
-    if ($open) {
-        ob_start();
-        comment_form(array(
-            'title_reply' => 'Yorum yaz',
-            'label_submit' => 'Yorumu gönder',
-            'comment_notes_before' => '',
-            'cancel_reply_link' => '',
-            'comment_field' => '<p class="comment-form-comment"><label for="rb-cm-text">Yorumunuz <span class="required">*</span></label><textarea id="rb-cm-text" name="comment" cols="45" rows="5" required="required"></textarea></p>',
-            'class_submit' => 'submit rb-comment-submit',
-            'id_form' => 'rb-cm-form',
-            'id_submit' => 'rb-cm-submit',
-        ), $pid);
-        $form = ob_get_clean();
-    }
-    wp_send_json_success(array('list' => $list, 'n' => count($cs), 'open' => $open, 'form' => $form, 'url' => get_permalink($pid)));
+    $cm = wp_get_current_commenter();
+    wp_send_json_success(array('list' => $list, 'n' => count($cs), 'open' => (bool) $open, 'url' => get_permalink($pid),
+        'me' => array('in' => is_user_logged_in(), 'name' => is_user_logged_in() ? wp_get_current_user()->display_name : $cm['comment_author'], 'email' => $cm['comment_author_email'])));
 }
+/** Ana sayfa kartından yorum yazma: WordPress'in kendi yorum işleyicisi (denetimler, spam, onay) kullanılır */
+function rbarut33_cm_post() {
+    $pid = isset($_POST['comment_post_ID']) ? (int) $_POST['comment_post_ID'] : 0;
+    $p = $pid ? get_post($pid) : null;
+    if (!$p || $p->post_status !== 'publish' || post_password_required($p) || !comments_open($pid)) {
+        wp_send_json_error(array('m' => 'Bu konuda yorumlar kapalı.'));
+    }
+    $c = wp_handle_comment_submission(wp_unslash($_POST));
+    if (is_wp_error($c)) { wp_send_json_error(array('m' => wp_strip_all_tags($c->get_error_message()))); }
+    $user = wp_get_current_user();
+    do_action('set_comment_cookies', $c, $user, !empty($_POST['wp-comment-cookies-consent']));
+    $cs = rbarut33_get_comments($pid);
+    $list = $cs ? '<ol class="comment-thread">' . rbarut33_render_comments($cs) . '</ol>' : '';
+    wp_send_json_success(array('list' => $list, 'n' => count($cs), 'ok' => (string) $c->comment_approved === '1'));
+}
+add_action('wp_ajax_rbarut33_cm_post', 'rbarut33_cm_post');
+add_action('wp_ajax_nopriv_rbarut33_cm_post', 'rbarut33_cm_post');
 add_action('wp_ajax_rbarut33_cm', 'rbarut33_cm_ajax');
 add_action('wp_ajax_nopriv_rbarut33_cm', 'rbarut33_cm_ajax');
 
@@ -313,3 +317,15 @@ add_action('wp_enqueue_scripts', function () {
         wp_enqueue_style('dashicons');
     }
 }, 30);
+
+/* v1.224: yorum formu — misafir alanları sadeleşir (web sitesi alanı yok: bağlantılar zaten kaldırılıyor), otomatik doldurma ve yer tutucu eklenir */
+add_filter('comment_form_default_fields', function ($f) {
+    unset($f['url']);
+    if (isset($f['author'])) {
+        $f['author'] = '<p class="comment-form-author"><label for="author">Adınız <span class="required">*</span></label><input id="author" name="author" type="text" value="' . esc_attr(wp_get_current_commenter()['comment_author']) . '" size="30" maxlength="245" autocomplete="name" placeholder="Adınız" required="required" /></p>';
+    }
+    if (isset($f['email'])) {
+        $f['email'] = '<p class="comment-form-email"><label for="email">E-posta (yayımlanmaz) <span class="required">*</span></label><input id="email" name="email" type="email" value="' . esc_attr(wp_get_current_commenter()['comment_author_email']) . '" size="30" maxlength="100" autocomplete="email" placeholder="E-posta" required="required" /></p>';
+    }
+    return $f;
+});

@@ -171,7 +171,7 @@
       '<div class="toc-title-row"><h2 class="toc-item-title entry-title"><a href="' + esc(e.u) + '">' + hl(e.t, terms) + '</a></h2></div>' +
       '<div class="toc-middle-content">' +
             '<div class="toc-right-wrapper">' +
-      '<div class="toc-meta-row"><span class="rb-card-progress rb-bdg" aria-label="Okuma durumu"></span>' + (e.k ? '<button type="button" class="rb-cm" title="Yorumlar" aria-label="Yorumlar: ' + (e.c | 0) + '" data-id="' + esc(e.k) + '" data-n="' + (e.c | 0) + '" data-url="' + esc(e.u) + '"><i class="fa-solid fa-comments"></i><span>' + (e.c | 0) + '</span></button>' : '') + '<span class="toc-meta-comments">' + (tags ? '<div class="toc-tags-row"><i class="fa-solid fa-tags"></i><div class="rb-tagfade"><div class="toc-meta-labels">' + tags + '</div></div></div>' : '') + '</span>' + shareHtml(e) + '</div>' +
+      '<div class="toc-meta-row"><span class="rb-card-progress rb-bdg" aria-label="Okuma durumu"></span><span class="rb-row-br" aria-hidden="true"></span>' + (e.d ? '<time class="rb-card-date">' + esc(e.d) + '</time>' : '') + (e.k ? '<button type="button" class="rb-cm" title="Yorumlar" aria-label="Yorumlar: ' + (e.c | 0) + '" data-id="' + esc(e.k) + '" data-n="' + (e.c | 0) + '" data-url="' + esc(e.u) + '"><i class="fa-solid fa-comments"></i><span>' + (e.c | 0) + '</span></button>' : '') + '<span class="toc-meta-comments">' + (tags ? '<div class="toc-tags-row"><i class="fa-solid fa-tags"></i><div class="rb-tagfade"><div class="toc-meta-labels">' + tags + '</div></div></div>' : '') + '</span>' + shareHtml(e) + '</div>' +
       '</div></div>' + HR + '</article>';
   }
 

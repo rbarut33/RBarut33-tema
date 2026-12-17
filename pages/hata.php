@@ -45,6 +45,7 @@ $rb_pg['desc'] = 'RBarut33 sitesinde bir hata oluştuğunda gösterilen sayfa.';
 </ul>
 <p>Sayfayı yenileyerek tekrar deneyebilirsiniz. Sorun devam ederse aşağıdaki düğmeyle bize bildirin, hata bilgisi mesaja otomatik eklenir.</p>
 
+<?php $rb_hf = array('tur' => ucfirst($rb_baslik), 'bolum' => $rb_bolum_adi, 'neden' => $rb_neden . ' (' . implode(' ', $rb_n[1]) . ')', 'adres' => $rb_from); require get_template_directory() . '/inc/hata-formu.php'; ?>
 <div class="rb-hata-bildir" data-bolum="<?php echo esc_attr($rb_bolum_adi); ?>" data-neden="<?php echo esc_attr($rb_neden); ?>" data-from="<?php echo esc_attr($rb_from); ?>" style="margin:18px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start">
   <div style="text-align:center">
     <button type="button" class="rb-hata-mail" style="padding:10px 18px;border:2px solid #800020;background:#800020;color:#fff;border-radius:6px;font-weight:700;cursor:pointer">E-posta ile bildir</button>

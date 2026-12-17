@@ -1,3 +1,26 @@
+1.226
+- Sağ taraftaki balonlar: profil balonunun oku kırpılıyordu (balon kaydırma kutusuydu), bu yüzden düğmeden kopuk görünüyordu. Kaydırma balonun gövdesine alındı, ok düğmeye bağlı; mobilde genişlik tam, balon yönetim çubuğunun altında kalmaz.
+- Masaüstünde yatay kaydırma: 100vw (kaydırma çubuğunu da sayar) yerine gerçek görünür genişlik (--rb-vw) kullanılıyor.
+- Ana sayfa kartındaki yorum paneli çalışır: yorumlar + yazma formu (misafir ad/e-posta, üye adıyla). Mobilde tek sütun, masaüstünde yorumlar solda / form sağda.
+- Faydalı/Gereksiz oyu: ziyaretçiler de oy verebilir (düğmeler artık sessizce devre dışı kalmaz), adres göreli, hata iletisi gösterilir, sayılar yazıda saklanır.
+- Profil balonundaki Yönetim paneli: WordPress menüsünün aynısı (alt menülerle), yönetim ekranıyla ortak simgeler; her sayfada tüm yönetim sayfasını indiren yükleyici kaldırıldı (veri tasarrufu). Hosting paneli bağlantısı TinkerHost.
+- Paylaş ve diğer simgeler dosyanın içine gömüldü (dış dosya / MIME bağımlılığı yok).
+
+1.225
+- Liste kartı sırası: 1) okuma listesi simgesi + başlık, 2) okuma yüzdesi (solda) + etiket (en sağda), 3) tarih + yorum simgesi/sayısı + paylaş, 4) yorumlar alanı, 5) alt çizgi. Karta tarih satırı eklendi.
+- Liste kartındaki yorum paneli artık ayrı bir çerçeve/kutu olarak değil, konunun kendi satırı olarak (çerçevesiz) açılır.
+- Alt menüdeki hosting paneli bağlantısı TinkerHost hesabına yönlendirildi (Wasmer bağlantısı kaldırıldı).
+
+1.224
+- Yorum formu düzeltildi: "Yorum yap" düğmesi tanımsız bir işlevi çağırdığı için form hiç açılmıyordu; ayrıca form, "contain: layout" ve "will-change" yüzünden ekran yerine sayfanın altına bağlanıyordu. İkisi de giderildi; form klavyenin üstünde açılır, × ve Esc ile kapanır. Alıntıla düğmesi formu kendisi açar. Adres sonu #yorum-yaz formu doğrudan açar.
+- Liste kartındaki yorum paneli her konunun KENDİ kartının içinde açılır (başka karta geçmez); aynı anda tek panel açıktır, yanıtlar panelin içinde açılır, kart yüksekliği yeniden hesaplanır. "Yorum yaz" bağlantısı yazıdaki formu açar.
+- Yorumlar düğmesi var olmayan #rb-comments adresine gidiyordu; yorum bölümüne kayar. Gereksiz aria-hidden/dialog işaretleri kaldırıldı.
+- Paylaş menüsü ve birçok simge (fas/fab/far sınıfları) hiç görünmüyordu; ikon dosyasına takma adlar ve döndürme sınıfları eklendi.
+- Ana sayfada çift H1 vardı; içerik başlığı H2 yapıldı.
+- Misafir yorum formu: web sitesi alanı kaldırıldı, ad/e-posta alanlarına otomatik doldurma eklendi. Liste yorum isteği artık form üretmez. Kullanılmayan comment-reply.js kaldırıldı.
+- SEO: BreadcrumbList, commentCount, anahtar kelime, bölüm, yazar bağlantısı şeması; og:image:alt, article:section/tag; noindex (arama/404/ek sayfa); max-snippet/max-image-preview; robots.txt'ye site haritası; eksik görsel alt metni; dış bağlantılara noopener noreferrer; hreflang.
+- PageSpeed: emoji, wp-embed, shortlink, oEmbed bağlantıları, jquery-migrate, ziyaretçide heartbeat kapatıldı; blok stilleri yalnızca blok içeren yazıda; tema betikleri defer; küçültülmüş CSS/JS (assets/min, yalnızca sürüm eşleşirse kullanılır); WordPress 6.8 öncesi için bağlantı ön getirme.
+
 1.223
 - Yazma formu sabit değil: "Yorum yap" ve "Cevap ver" ile klavyenin üstünde harici panel olarak açılır, kapatma düğmesi vardır. Yorumlar sayfada yerleşik kalır.
 

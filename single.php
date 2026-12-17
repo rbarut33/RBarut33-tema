@@ -35,7 +35,7 @@
     <!-- Yorumlar düğmesi: yorum panelini açar / kapatır -->
     <div class="rb-yr-bar">
     <div class="rb-yr-top">
-      <div class="rb-yr-l"><?php /* küçük yorum simgesi en solda, hemen yanında beğeni (tepki) düğmesi */ ?><div class="yorum-ac-hr" id="yorumlar"><a class="hr-link" href="#rb-comments" role="button" aria-haspopup="dialog" aria-controls="yorum-drawer" title="Yorumlar" aria-label="Yorumlar"><i class="fa-solid fa-comments" aria-hidden="true"></i><span class="hr-label">Yorumlar</span><span class="yorum-count-badge"><?php echo $rb_count; ?></span></a></div><?php echo rbarut33_post_react_html($rb_post_id); ?></div>
+      <div class="rb-yr-l"><?php /* küçük yorum simgesi en solda, hemen yanında beğeni (tepki) düğmesi */ ?><div class="yorum-ac-hr" id="yorumlar"><a class="hr-link" href="#yorum-drawer-wrap" title="Yorumlar" aria-label="Yorumlar: <?php echo $rb_count; ?>"><i class="fa-solid fa-comments" aria-hidden="true"></i><span class="hr-label">Yorumlar</span><span class="yorum-count-badge"><?php echo $rb_count; ?></span></a></div><?php echo rbarut33_post_react_html($rb_post_id); ?></div>
       <div class="rb-yr-r"><?php /* faydalı / gereksiz oyu: yorum düğmesinin sağ üstünde */ echo rbarut33_fb_html($rb_post_id); ?></div>
     </div>
     </div>
@@ -119,10 +119,9 @@
     </div>
   </div>
 
-  <!-- Açılır / kapanır yorum paneli (JS bunu sayfanın sonuna taşır) -->
-  <div id="yorum-drawer-overlay"></div>
-  <div id="yorum-drawer-wrap" class="rb-list" aria-hidden="true">
-    <div id="yorum-drawer" role="dialog" aria-label="Yorumlar">
+  <!-- Yorum bölümü: yorumlar sayfada yerleşiktir; yazma formu "Yorum yap" / "Cevap ver" ile açılır -->
+  <div id="yorum-drawer-wrap" class="rb-list">
+    <div id="yorum-drawer" role="region" aria-label="Yorumlar">
       <div id="yorum-drawer-handle">
         <div class="dh-title"><i class="fa-solid fa-comments" aria-hidden="true"></i> Yorumlar <span class="dh-count"><?php echo (int) $rb_count; ?></span></div>
         <div class="cmt-topic-chip"><i class="fa-solid fa-book-bookmark" aria-hidden="true"></i><span class="rb-dtw"><span class="rb-dt"><?php echo esc_html($rb_title); ?></span></span></div>

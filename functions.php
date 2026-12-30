@@ -199,8 +199,8 @@ function rbarut33_render_comments($comments, $parent = 0, $depth = 1, $tree = nu
         }
         $out .= '<div class="comment-actions">' . $reply . $quote . '<button type="button" class="cmt-copy-link" data-url="' . esc_url(get_comment_link($c)) . '"><i class="fa-solid fa-link" aria-hidden="true"></i> Kopyala</button>' . $mod . rbarut33_gif_own_html($c) . '</div>';
         $out .= '</div>';
-        if ($depth === 1 && ($flat || $open)) {
-            $out .= '<div class="comment-replies rb-bal" data-for="' . $id . '" hidden><i class="rb-bal-ptr" aria-hidden="true"></i><div class="rb-bal-head"><b><i class="fa-solid fa-comment" aria-hidden="true"></i> <span class="rb-bal-n">' . ($flat ? count($flat) . ' Cevap' : 'Cevap') . '</span></b><button type="button" class="rb-bal-x" aria-label="Kapat">×</button></div><ol class="thread-chrome">' . rbarut33_render_comments($comments, $id, 2, $tree, $flat) . '</ol><div class="rb-bal-form"></div></div>';
+        if ($depth === 1 && $flat) {
+            $out .= '<div class="comment-replies" data-for="' . $id . '"><ol class="thread-chrome">' . rbarut33_render_comments($comments, $id, 2, $tree, $flat) . '</ol></div>';
         }
         $out .= '</li>';
     }
@@ -234,6 +234,7 @@ require_once get_template_directory() . '/inc/reactions.php';
 require_once get_template_directory() . '/inc/gif.php';
 require_once get_template_directory() . '/inc/about-portfolio.php';
 require_once get_template_directory() . '/inc/social-feed.php';
+require_once get_template_directory() . '/inc/theme-updater.php';
 
 /* Sürüm bilgisini sayfa kaynağından ve RSS'ten kaldır */
 remove_action('wp_head', 'wp_generator');

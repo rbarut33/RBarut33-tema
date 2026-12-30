@@ -1506,14 +1506,6 @@ html.rb-yd #logo-container { display: flex; align-items: flex-end; gap: 10px; }
  font-size: 0.88rem; font-weight: 900; color: #fff; letter-spacing: 0.5px;
 }
 
-#yorum-drawer-overlay {
- position: fixed; inset: 0;
- background: transparent;
- z-index: 9998; opacity: 0; pointer-events: none;
- transition: opacity 0.3s ease;
-}
-#yorum-drawer-overlay.open { opacity: 1; pointer-events: all; }
-
 #yorum-drawer-wrap {
  position: fixed; inset: 0; z-index: 9999;
  display: flex; justify-content: center; align-items: center;
@@ -2309,9 +2301,7 @@ html[data-rb-fs] .post-body { font-size: var(--rb-fs, 20px); }
 .rb-cm { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 6px; margin: 0 2px 0 0; background: none; border: 0; border-radius: 0; color: var(--kitap-renk); font: 700 17px/1 var(--font); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .rb-cm i { font-size: 22px; }
 .rb-cm:active { opacity: .65; }
-@media print { #yorum-drawer-wrap, #yorum-drawer-overlay, .rb-cm { display: none !important; } }
-/* yorum çekmecesi: arka planı karartmaz, sayfayı ve yan butonları kilitlemez; yalnızca kartın kendisi tıklanır */
-#yorum-drawer-overlay, #yorum-drawer-overlay.open { pointer-events: none !important; background: transparent !important; }
+@media print { }
 #yorum-drawer-wrap, #yorum-drawer-wrap.open { pointer-events: none !important; }
 #yorum-drawer-wrap.open #yorum-drawer { pointer-events: auto; }
 #rb-gate .rb-gate-box.zero { color: #6f6f6f; border-color: #8a8a8a; background: rgba(120,120,120,0.10); }
@@ -4975,9 +4965,6 @@ html body :is(#translateFloatBtn, #notifToastBtn, #memberDockBtn, #membersDockBt
 html body #yorum-drawer li.comment::before, html body #yorum-drawer li.comment::after, html body #yorum-drawer .thread-chrome > li.comment::before, html body #yorum-drawer .thread-chrome > li.comment::after { display: none !important; content: none !important; }
 html:not(#_) body #yorum-drawer li.comment > .comment-replies { position: relative !important; display: block !important; box-sizing: border-box !important; margin: 8px 0 0 30px !important; width: calc(100% - 30px) !important; padding: 0 0 6px 0 !important; left: 0 !important; transform: none !important; background: rgba(0,100,0,.07) !important; border: 1.5px solid var(--koyu-yesil) !important; border-radius: 12px !important; box-shadow: none !important; color: var(--yazi-renk) !important; overflow: visible !important; }
 html body #yorum-drawer .comment-replies::before, html body #yorum-drawer .comment-replies::after { display: none !important; content: none !important; }
-html body #yorum-drawer .rb-bal-t { display: flex !important; align-items: center; gap: 6px; width: 100%; margin: 0; padding: 7px 12px; background: transparent; border: 0; border-bottom: 1px solid rgba(0,100,0,.3); color: var(--koyu-yesil); font: 700 .8rem/1.2 var(--font); text-align: left; cursor: pointer; }
-html body #yorum-drawer .rb-bal-t i { font-size: 13px; }
-html body #yorum-drawer .rb-bal-t:hover { background: rgba(0,100,0,.08); }
 html body #yorum-drawer .rb-collapsed { padding-bottom: 0 !important; }
 html body #yorum-drawer .rb-collapsed > .thread-chrome { display: none !important; }
 html:not(#_) body #yorum-drawer li.comment > .comment-replies > ol.thread-chrome { list-style: none !important; margin: 0 !important; padding: 0 12px !important; }
@@ -5112,39 +5099,6 @@ html:not(#_):not(#__) body .comment-block .comment-actions { justify-content: fl
 html:not(#_):not(#__) body ol.comment-thread > li.comment { position: relative !important; }
 html:not(#_):not(#__) body .comment-block button.rb-cv { display: inline-flex; align-items: center; gap: 5px; font: 700 .72rem var(--font); padding: 3px 9px; cursor: pointer; border: 1.5px solid var(--koyu-yesil) !important; border-radius: 0 !important; background: var(--sayfa-renk) !important; color: var(--koyu-yesil) !important; white-space: nowrap; }
 html:not(#_):not(#__) body .comment-block button.rb-cv:hover, html:not(#_):not(#__) body .comment-block button.rb-cv[aria-expanded="true"] { background: var(--koyu-yesil) !important; color: #fff !important; }
-html:not(#_):not(#__) body li.comment > .comment-replies.rb-bal { position: absolute !important; left: 0 !important; right: 0 !important; top: 100% ; width: auto !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; box-sizing: border-box !important; z-index: 40 !important; display: block !important; background: rgba(244,250,244,.95) !important; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); border: 1.5px solid var(--koyu-yesil) !important; border-radius: 0 !important; box-shadow: 0 6px 18px rgba(0,60,0,.22) !important; overflow: visible !important; }
-html:not(#_):not(#__) body li.comment > .comment-replies.rb-bal[hidden] { display: none !important; }
-html:not(#_):not(#__) body li.comment > .comment-replies.rb-bal::before, html:not(#_):not(#__) body li.comment > .comment-replies.rb-bal::after { display: none !important; content: none !important; }
-html:not(#_):not(#__) body .rb-bal .rb-bal-ptr { position: absolute; top: -11px; left: 20px; display: block; width: 0; height: 0; font-style: normal; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 11px solid var(--koyu-yesil); }
-html:not(#_):not(#__) body .rb-bal .rb-bal-ptr::after { content: ''; position: absolute; left: -8px; top: 2.5px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 9px solid #f4faf4; }
-html:not(#_):not(#__) body .rb-bal .rb-bal-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 12px; border-bottom: 1px solid rgba(0,100,0,.3); color: var(--koyu-yesil); font: 700 .8rem/1.2 var(--font); }
-html:not(#_):not(#__) body .rb-bal .rb-bal-x { border: 0; background: transparent; color: var(--koyu-yesil); font: 400 22px/1 var(--font); cursor: pointer; padding: 0 4px; }
-html:not(#_):not(#__) body .rb-bal > ol.thread-chrome { list-style: none !important; margin: 0 !important; padding: 0 12px !important; max-height: 50vh; overflow-y: auto; }
-html:not(#_):not(#__) body .rb-bal > ol.thread-chrome:empty { display: none; }
-html:not(#_):not(#__) body .rb-bal .rb-bal-form { padding: 10px 12px; border-top: 1px solid rgba(0,100,0,.3); }
-html:not(#_):not(#__) body .rb-bal > ol.thread-chrome:empty + .rb-bal-form { border-top: 0; }
-html:not(#_):not(#__) body .rb-bal form.rb-inreply { margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; }
-html:not(#_):not(#__) body .rb-bal form.rb-inreply textarea { display: block; width: 100%; box-sizing: border-box; min-height: 64px; padding: 7px 9px; border: 1.5px solid var(--koyu-yesil); border-radius: 0; background: #fff; font: 1rem var(--font); resize: vertical; }
-html:not(#_):not(#__) body .rb-bal .ri-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
-html:not(#_):not(#__) body .rb-bal .ri-go, html:not(#_):not(#__) body .rb-bal .rb-bal-login { padding: 6px 16px; border: 1.5px solid var(--koyu-yesil); border-radius: 0; background: var(--koyu-yesil); color: #fff; font: 700 .85rem var(--font); cursor: pointer; }
-html:not(#_):not(#__) body .rb-bal .ri-go:disabled { opacity: .6; }
-html:not(#_):not(#__) body .rb-bal .ri-msg, html:not(#_):not(#__) body .rb-bal .rb-reply-hint { font: 600 .8rem var(--font); color: var(--koyu-yesil); }
-html:not(#_):not(#__) body .rb-bal .rb-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; padding: 4px 6px 4px 9px; border-left: 3px solid var(--koyu-yesil); background: rgba(0,100,0,.1); color: var(--koyu-yesil); font: 700 .78rem var(--font); }
-html:not(#_):not(#__) body .rb-bal .rb-chip[hidden] { display: none; }
-html:not(#_):not(#__) body .rb-bal .rb-chip-x { border: 0; background: transparent; color: var(--koyu-yesil); font: 400 18px/1 var(--font); cursor: pointer; }
-html:not(#_):not(#__) body .rb-bal .thread-chrome .comment-block, html:not(#_):not(#__) body .rb-bal .thread-chrome .comment-block * { border-radius: 0; }
-html:not(#_):not(#__) body .rb-bal .thread-chrome > li.comment { display: flex !important; align-items: flex-start !important; gap: 10px !important; position: relative !important; left: 0 !important; transform: none !important; width: 100% !important; margin: 0 !important; padding: 10px 0 !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(0,100,0,.25) !important; box-shadow: none !important; }
-html:not(#_):not(#__) body .rb-bal .thread-chrome > li.comment:first-child { border-top: 0 !important; }
-html:not(#_):not(#__) body .rb-bal .thread-chrome > li.comment > .avatar-image-container { position: relative !important; left: 0 !important; top: 0 !important; margin: 0 !important; width: 46px !important; min-width: 46px !important; max-width: 46px !important; height: 46px !important; min-height: 46px !important; max-height: 46px !important; flex: 0 0 46px !important; z-index: auto !important; }
-html:not(#_):not(#__) body .rb-bal .thread-chrome > li.comment > .comment-block { position: relative !important; left: 0 !important; flex: 1 1 auto !important; min-width: 0 !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
-html:not(#_):not(#__) body .rb-bal .thread-chrome > li.comment > .comment-block p.comment-content { padding: 2px 0 0 0 !important; font-size: .92rem !important; }
-html:not(#_):not(#__) body .rb-bal .thread-chrome > li.comment > .comment-block .comment-header { padding: 0 !important; }
-html:not(#_):not(#__) body .rb-bal .thread-chrome > li.comment > .comment-block .comment-actions { padding: 4px 0 0 0 !important; }
-html:not(#_):not(#__) body .rb-bal form.rb-inreply textarea:focus { outline: 0 !important; box-shadow: 0 0 0 2px rgba(0,100,0,.25) !important; border-color: var(--koyu-yesil) !important; }
-html:not(#_):not(#__) body .rb-bal .thread-chrome > li.comment { flex-direction: row !important; flex-wrap: nowrap !important; }
-html:not(#_):not(#__) body .rb-bal .thread-chrome > li.comment > .comment-block { flex: 1 1 0 !important; width: 0 !important; min-width: 0 !important; }
-html:not(#_):not(#__) body .rb-bal blockquote, html:not(#_):not(#__) body .rb-bal blockquote.rb-alinti { border-radius: 0 !important; border: 0 !important; border-left: 3px solid var(--koyu-yesil) !important; background: rgba(0,100,0,.1) !important; }
-html:not(#_):not(#__) body .rb-bal blockquote::before, html:not(#_):not(#__) body .rb-bal blockquote::after { display: none !important; content: none !important; }
 
 /* ===== tema-155: bakım aşaması tik kutusu (üye paneli) ===== */
 html body .mp-link.rb-bk { display: flex; align-items: center; gap: 8px; cursor: pointer; }
@@ -5220,18 +5174,6 @@ html body #rb-lb .rb-lb-d { margin-top: 4px; font: 400 .95rem/1.4 var(--font); c
 .rb-opts button:hover, .rb-opts button:active { background: rgba(128,0,32,.12); }
 .rb-opts button i { width: 18px; text-align: center; }
 @media print { .rb-opts { display: none !important; } }
-
-/* Alıntı / yanıt şeridi / çip: ölçüler ortak (köşesiz, 4px çizgi, aynı boşluk ve yazı boyu);
-   renk bulunduğu panele uyar: yorum paneli bordo, yanıt paneli ve "yoruma yanıt" şeridi yeşil. */
-html:not(#_):not(#__) body #yorum-drawer .comment-content blockquote, html:not(#_):not(#__) body #yorum-drawer blockquote.rb-alinti, html:not(#_):not(#__) body #yorum-drawer .rb-yanit-of, html:not(#_):not(#__) body .rb-bal blockquote, html:not(#_):not(#__) body .rb-bal blockquote.rb-alinti, html:not(#_):not(#__) body .rb-bal .rb-yanit-of {
-  display: block !important; margin: 6px 0 !important; padding: 6px 10px 6px 12px !important; border: 0 !important; border-left: 4px solid var(--kitap-renk) !important;
-  border-radius: 0 !important; background: rgba(128,0,32,.07) !important; color: var(--yazi-renk) !important; font: 400 .9rem/1.4 var(--font) !important; font-style: normal !important; box-shadow: none !important;
-}
-html:not(#_):not(#__) body #yorum-drawer .rb-yanit-of, html:not(#_):not(#__) body .rb-bal blockquote, html:not(#_):not(#__) body .rb-bal blockquote.rb-alinti, html:not(#_):not(#__) body .rb-bal .rb-yanit-of { border-left-color: var(--koyu-yesil) !important; background: rgba(0,100,0,.08) !important; }
-html:not(#_):not(#__) body #yorum-drawer blockquote cite, html:not(#_):not(#__) body #yorum-drawer .comment-content blockquote > strong:first-child, html:not(#_):not(#__) body .rb-bal blockquote cite { display: block !important; margin: 0 0 2px !important; font: 700 .78rem/1.3 var(--font) !important; font-style: normal !important; color: var(--kitap-renk) !important; }
-html:not(#_):not(#__) body #yorum-drawer .rb-yanit-of cite, html:not(#_):not(#__) body .rb-bal blockquote cite, html:not(#_):not(#__) body .rb-bal .comment-content blockquote > strong:first-child { color: var(--koyu-yesil) !important; }
-html:not(#_):not(#__) body #yorum-drawer blockquote::before, html:not(#_):not(#__) body #yorum-drawer blockquote::after, html:not(#_):not(#__) body .rb-bal blockquote::before, html:not(#_):not(#__) body .rb-bal blockquote::after { display: none !important; content: none !important; }
-html:not(#_):not(#__) body .rb-bal .rb-chip { border-left-width: 4px !important; border-radius: 0 !important; padding: 6px 6px 6px 12px !important; }
 
 /* Küçük görseller olduğu gibi kalır; JS, sayfa genişliğinin belirli oranını aşanları tam genişliğe çeker (inc/image-fit.php). */
 .post-body img.rb-img-full { width: 100% !important; }
@@ -6126,146 +6068,8 @@ html:not(#_):not(#__):not(#___):not(#____) body .toc-item .toc-item-thumbnail-co
 
 #yorum-drawer { --cmp-c: #800020; }
 
-.rb-bal { --cmp-c: var(--koyu-yesil, #0b5d1e); }
-
 html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer form.comment-form {
   display: grid !important; grid-template-columns: 36px minmax(0, 1fr) 40px !important; align-items: end !important; gap: 6px !important;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal form.rb-inreply {
-  display: grid !important; grid-template-columns: 36px minmax(0, 1fr) 40px !important; align-items: end !important; gap: 6px !important;
-  grid-template-areas: "chip chip chip" "pv pv pv" ". tb tb" "av box send" "msg msg msg" !important;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal form.rb-inreply > .rb-chip { grid-area: chip !important; }
-
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal form.rb-inreply > .ri-msg { grid-area: msg !important; font: 600 .8rem var(--font); color: var(--koyu-yesil); min-height: 0; }
-
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal form.rb-inreply > .ri-msg:empty { display: none; }
-
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal form.rb-inreply .rb-cmp { display: contents !important; }
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-cmp,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-cmp { display: contents !important; }
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-cmp-av,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-cmp-av {
-  grid-area: av !important; align-self: end !important; margin: 0 0 2px !important; width: 36px !important; height: 36px !important; flex: none !important; display: block !important; border: 1.5px solid var(--cmp-c) !important; border-radius: 8px !important; overflow: hidden !important; background: #fff; padding: 0 !important;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-cmp-av img,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-cmp-av img {
-  display: block !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; margin: 0 !important; object-fit: cover;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-cmp-box,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-cmp-box {
-  grid-area: box !important; align-self: end !important; box-sizing: border-box !important; height: 42px !important; min-height: 42px !important; border: 1.5px solid var(--cmp-c) !important; border-radius: 8px !important; background: #fff !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-cmp-box textarea,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-cmp-box textarea {
-  display: block !important; box-sizing: border-box !important; width: 100% !important; height: 39px !important; min-height: 39px !important; max-height: 39px !important; margin: 0 !important; padding: 9px 12px !important; overflow-y: auto !important; resize: none !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; outline: 0 !important; font: 16px/21px var(--font) !important; color: #1f1f1f !important;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-comment-submit,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-comment-submit {
-  grid-area: send !important; align-self: end !important; float: none !important; box-sizing: border-box !important; width: 40px !important; height: 40px !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 8px !important; display: inline-flex !important; align-items: center; justify-content: center; background: var(--cmp-c) !important; color: #fff !important;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-comment-submit .rb-send-t,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-comment-submit .rb-send-t {
-  position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0); white-space: nowrap;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-comment-submit i,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-comment-submit i {
-  font-size: 18px;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-tb,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-tb {
-  grid-area: tb !important; display: flex !important; flex-wrap: wrap; align-items: center; justify-content: flex-start !important; gap: 4px !important; margin: 0 0 2px !important; padding: 0 !important;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-tb > button,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-tb > button {
-  width: 28px !important; height: 28px !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; border: 1.5px solid rgba(0,0,0,.16) !important; border-radius: 7px !important; background: #fff !important; color: var(--cmp-c) !important; font-size: 13px !important; line-height: 1; box-shadow: none !important;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-tb > button.open,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-tb > button.open {
-  box-shadow: inset 0 0 0 1.5px var(--cmp-c) !important; border-color: var(--cmp-c) !important;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-tb > button:hover,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-tb > button:hover {
-  border-color: var(--cmp-c) !important;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-ft,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-ft {
-  display: inline-block; line-height: 1; color: inherit; font-family: var(--font); font-size: 15px;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-ft-b,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-ft-b {
-  font-weight: 800;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-ft-i,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-ft-i {
-  font-family: Georgia, serif; font-style: italic; font-weight: 700;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-ft-s,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-ft-s {
-  font-weight: 700; text-decoration: line-through;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-ft-q,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-ft-q {
-  font-family: Georgia, serif; font-size: 22px; line-height: .8;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-pv,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-pv {
-  grid-area: pv !important; display: block; margin: 0 0 2px !important; border: 2px solid var(--cmp-c) !important; border-radius: 10px; background: #fffdf6; overflow: hidden;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-pv[hidden],
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-pv[hidden] {
-  display: none !important;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-pv-h,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-pv-h {
-  padding: 4px 10px; background: var(--cmp-c); color: #fff; font: 700 .8rem/1.4 var(--font);
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-pv-b,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-pv-b {
-  padding: 8px 10px; max-height: 220px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--yazi-renk); font-size: 1rem; line-height: 1.5;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-pv-b blockquote,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-pv-b blockquote {
-  margin: 4px 0; padding: 4px 10px; border-left: 3px solid var(--cmp-c); background: rgba(0,0,0,.04);
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-pv-b code,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-pv-b code {
-  background: rgba(0,0,0,.06); padding: 0 3px; border-radius: 3px;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-pv-b a,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-pv-b a {
-  color: var(--cmp-c);
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-pv-e,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal .rb-pv-e {
-  color: #888; font-style: italic;
 }
 
 html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-cmp-av { grid-area: av !important; }
@@ -6275,19 +6079,6 @@ html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-tb { grid-area
 html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer form.comment-form { grid-template-areas: "pv pv pv" ". tb tb" "av box send" "prev prev prev" !important; }
 
 html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer .rb-cmp .comment-form-comment { display: contents; }
-
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal {
-  position: fixed !important; box-sizing: border-box !important; z-index: 40; display: flex !important; flex-direction: column !important; margin: 0 !important;
-  background: rgba(244,250,244,.97) !important; border: 2px solid var(--koyu-yesil) !important; border-radius: 10px !important; box-shadow: 0 8px 24px rgba(0,60,0,.28) !important; overflow: visible !important;
-}
-
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal[hidden] { display: none !important; }
-
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal> ol.thread-chrome { flex: 0 1 auto !important; min-height: 0 !important; max-height: none !important; overflow-y: auto !important; }
-
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal.rb-bal-form { flex: 0 0 auto !important; }
-
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal.rb-bal-ptr { top: -11px !important; }
 
 
 html:not(#_):not(#__):not(#___):not(#____) body .rb-gif-pop { overflow: visible !important; }
@@ -6300,16 +6091,6 @@ html:not(#_):not(#__):not(#___) body .rb-yr-top .rb-react-post .rb-rx-add {
 
 html:not(#_):not(#__):not(#___) body .rb-yr-top .rb-react-post .rb-rx-add:hover,
 html:not(#_):not(#__):not(#___) body .rb-yr-top .rb-react-post .rb-rx-add[aria-expanded="true"] { background: #fff !important; color: var(--koyu-yesil, #0b5d1e) !important; box-shadow: inset 0 0 0 1.5px var(--koyu-yesil, #0b5d1e), 2px 2px 0 rgba(128,0,32,.18) !important; }
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer button.rb-comment-submit,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal button.rb-comment-submit { border-radius: 8px !important; }
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer span.rb-cmp-av,
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal span.rb-cmp-av { border-radius: 8px !important; }
-
-/* v1.211: yanıt balonu klavye üstü, boş durum, yanıt formunda GIF/görsel, üye panelinin üst kısmı görünür */
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal.rb-bal-bottom .rb-bal-ptr { display: none !important; }
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal-first { padding: 10px 12px; border-bottom: 1px dashed rgba(0,0,0,.18); font: 400 .95rem/1.45 var(--font); color: #333; }
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal-first p { margin: 0 0 8px; }
-html:not(#_):not(#__):not(#___):not(#____) body .rb-bal-first-go { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1.5px solid var(--cmp-c, #0b5d1e); border-radius: 8px; background: #fff; color: var(--cmp-c, #0b5d1e); font: 700 .9rem var(--font); cursor: pointer; }
 html:not(#_):not(#__):not(#___):not(#____) body #memberPanel { max-height: calc(100dvh - 140px) !important; overflow-y: auto !important; overscroll-behavior: contain; }
 html:not(#_):not(#__):not(#___):not(#____) body #memberPanel .mp-header { position: sticky !important; top: 0 !important; z-index: 3; }
 
@@ -6338,11 +6119,6 @@ html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-body { padding-bot
 html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-yazma.rb-mode-reply { border-color: var(--koyu-yesil, #0b5d1e); }
 html:not(#_):not(#__):not(#___):not(#____) body .rb-tb > .rb-pv-btn { width: auto !important; min-width: 28px; padding: 0 8px !important; }
 html:not(#_):not(#__):not(#___):not(#____) body .rb-ctx .rb-kb-go { margin-left: auto; border: 1.5px solid var(--kitap-renk); border-radius: 6px; background: #fff; color: var(--kitap-renk); font: 700 .8rem var(--font); padding: 2px 10px; cursor: pointer; }
-
-/* v1.218: yorum paneli ayrı açılan pencere değil; sayfanın içinde, yazma alanı üstte, liste altta. Yanıt balonu dışarıda açılır. */
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-overlay,
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-handle,
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-wrap .dh-close { display: none !important; }
 html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-wrap {
   position: relative !important; inset: auto !important; bottom: auto !important; display: block !important;
   visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; background: none !important;
@@ -6380,19 +6156,6 @@ html:not(#_):not(#__):not(#___):not(#____) body .toc-item > .rb-inline-cm {
   border: 0 !important; background: transparent !important; box-shadow: none !important;
 }
 
-/* v1.223: yazma formu sabit değil. Yorumlar sayfada yerleşik kalır; form yalnızca "Yorum yap" / "Cevap ver" ile açılır, klavyeye bağlı ve harici durur. */
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-wrap #yorum-drawer-yazma:not(.rb-form-open) { display: none !important; }
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-yazma.rb-form-open {
-  display: block !important; position: fixed !important; order: 0 !important; top: auto !important; right: auto !important;
-  left: var(--rb-pl, 46px) !important; bottom: var(--rb-kb, 0px) !important; width: var(--rb-pw, 760px) !important; max-width: none !important;
-  margin: 0 !important; z-index: 10030 !important; background: var(--sayfa-renk) !important; border: 0 !important;
-  border-top: 2px solid var(--kitap-renk) !important; box-shadow: 0 -6px 18px rgba(0,0,0,.18) !important; padding: 6px 8px 8px !important;
-}
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-yazma.rb-form-open.rb-mode-reply { border-top-color: var(--koyu-yesil, #006400) !important; }
-html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-yazma .rb-form-x {
-  position: absolute; top: 2px; right: 6px; border: 0; background: none; color: var(--kitap-renk); font: 700 1.3rem/1 var(--font); cursor: pointer; padding: 2px 6px;
-}
-
 /* ===== v1.224: yorum formu ve liste kartı yorum paneli ===== */
 /* A) Yazma formu "position: fixed" ile ekrana sabitlenir. Atalarındaki will-change/contain/transform/filter,
       formu ekrana değil o atanın kutusuna bağlıyordu (form sayfa dışına düşüyordu). Hepsi kapatıldı. */
@@ -6400,11 +6163,6 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) body #yorum-drawer,
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) body #yorum-drawer-wrap,
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) body #yorum-drawer-body { will-change: auto !important; contain: none !important; filter: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) body #yorum-drawer-wrap { scroll-margin-top: 12px; }
-html:not(#_):not(#__):not(#___):not(#____):not(#_____) body #yorum-drawer-yazma.rb-form-open {
-  display: block !important; max-height: calc(var(--rb-vvh, 100dvh) - 12px); overflow-y: auto; overscroll-behavior: contain;
-  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important; box-sizing: border-box;
-}
-html:not(#_):not(#__):not(#___):not(#____):not(#_____) body #yorum-drawer-yazma .rb-form-x { min-width: 36px; min-height: 36px; z-index: 3; }
 /* misafir alanları (ad, e-posta, çerez onayı) tam genişlikte */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) body #yorum-drawer form.comment-form > .comment-form-author,
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) body #yorum-drawer form.comment-form > .comment-form-email,
@@ -6428,18 +6186,6 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) body .rb-inline-cm .rb-in
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) body .rb-inline-cm #yorum-drawer-wrap { margin: 0 !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) body .rb-inline-cm #yorum-drawer { max-height: none !important; overflow: visible !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) body .rb-inline-cm #yorum-drawer-body { padding: 0 !important; }
-/* listede yazma yok (yazmak için yazıya gidilir): cevap/alıntı düğmeleri gizli; cevap sayısı düğmesi yanıtları panelin içinde açar */
-html:not(#_):not(#__):not(#___):not(#____):not(#_____) body .rb-inline-cm .rb-reply,
-html:not(#_):not(#__):not(#___):not(#____):not(#_____) body .rb-inline-cm .rb-quote,
-html:not(#_):not(#__):not(#___):not(#____):not(#_____) body .rb-inline-cm .rb-bal-first,
-html:not(#_):not(#__):not(#___):not(#____):not(#_____) body .rb-inline-cm .rb-bal-form { display: none !important; }
-html:not(#_):not(#__):not(#___):not(#____):not(#_____) body .rb-inline-cm li.comment > .comment-replies.rb-bal.rb-bal-inline {
-  position: relative !important; inset: auto !important; width: auto !important; max-width: 100% !important; max-height: none !important;
-  margin: 8px 0 0 30px !important; z-index: auto !important; display: block !important; transform: none !important;
-}
-html:not(#_):not(#__):not(#___):not(#____):not(#_____) body .rb-inline-cm li.comment > .comment-replies.rb-bal.rb-bal-inline[hidden] { display: none !important; }
-html:not(#_):not(#__):not(#___):not(#____):not(#_____) body .rb-inline-cm .rb-bal > ol.thread-chrome { max-height: none !important; overflow: visible !important; }
-html:not(#_):not(#__):not(#___):not(#____):not(#_____) body .rb-inline-cm .rb-bal .rb-bal-ptr { display: none !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) body .rb-inline-cm .rb-cm-msg { margin: 6px 0; font-size: .95rem; text-align: center; color: var(--kitap-renk); font-weight: 700; }
 
 /* ===== v1.225: liste kartı sırası ve yerleşik yorum alanı =====
@@ -6573,11 +6319,6 @@ html body .toc-item .toc-right-wrapper {
   }
   html body .toc-item .toc-right-wrapper { width: 100% !important; }
 }
-
-
-/* ===== Modern defter: yorumlar sayfa akışına yerleşik, sabit açılır kutu kaldırıldı ===== */
-html body #yorum-drawer-overlay,
-html body #yorum-drawer-overlay.open { display:none !important; }
 html body #yorum-drawer-wrap,
 html body #yorum-drawer-wrap.open {
   position:relative !important; inset:auto !important; z-index:1 !important;
@@ -6633,7 +6374,6 @@ html body #yorum-drawer-yazma {
   background:transparent !important; box-shadow:none !important;
 }
 html body #yorum-drawer-yazma .yorum-drawer-inner { padding:12px 4px !important; }
-html body #yorum-drawer-yazma .rb-form-x { display:none !important; }
 html body #yorum-drawer .comment-prompt { border:0 !important; border-left:2px solid var(--kitap-renk) !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; }
 html body #yorum-drawer .rb-comment-submit,
 html body #yorum-drawer input[type="submit"] { border-radius:0 !important; box-shadow:none !important; }
@@ -6652,9 +6392,6 @@ html body #yorum-drawer-handle { position:relative !important; display:flex !imp
 html body #yorum-drawer-handle .cmt-topic-chip,
 html body #yorum-drawer-handle .dh-close { display:none !important; }
 html body #yorum-drawer-body { position:relative !important; display:block !important; max-height:none !important; height:auto !important; overflow:visible !important; padding:8px 4px 14px !important; }
-html body #yorum-drawer-yazma,
-html body #yorum-drawer-wrap:not(.open) #yorum-drawer-yazma,
-html body #yorum-drawer-wrap #yorum-drawer-yazma:not(.rb-form-open) { position:relative !important; inset:auto !important; display:block !important; width:100% !important; max-width:100% !important; height:auto !important; max-height:none !important; margin:12px 0 0 !important; padding:0 !important; overflow:visible !important; transform:none !important; opacity:1 !important; visibility:visible !important; border:0 !important; border-top:1px solid rgba(128,0,32,.35) !important; border-radius:0 !important; box-shadow:none !important; background:transparent !important; }
 html body #yorum-drawer-yazma .yorum-drawer-inner { padding:12px 4px !important; }
 html body #yorum-drawer .rb-comment-note { margin:0 0 12px !important; padding:4px 0 8px 22px !important; border:0 !important; border-bottom:1px solid rgba(128,0,32,.22) !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; color:var(--yazi-renk) !important; }
 html body #yorum-drawer .rb-comment-note i { left:2px !important; top:8px !important; color:var(--kitap-renk) !important; }
@@ -6670,8 +6407,11 @@ html body #yorum-drawer .rb-cv,
 html body #yorum-drawer .rb-reply { display:inline-flex !important; align-items:center !important; gap:5px !important; padding:3px 7px !important; border:0 !important; border-bottom:1px solid rgba(128,0,32,.35) !important; border-radius:0 !important; background:transparent !important; color:var(--kitap-renk) !important; font:700 .88rem var(--font) !important; cursor:pointer !important; }
 html body #yorum-drawer .rb-cv:hover,
 html body #yorum-drawer .rb-reply:hover { color:var(--koyu-yesil) !important; background:transparent !important; }
-html body #yorum-drawer .rb-bal-head,
-html body #yorum-drawer .rb-bal-ptr,
-html body #yorum-drawer .rb-bal-form,
-html body #yorum-drawer .rb-bal-x,
-html body #yorum-drawer .rb-form-x { display:none !important; }
+
+
+/* Yorum paneli için eski modal kurallarını geçersiz kılan kesin yerleşik akış */
+html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-wrap,
+html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-wrap.open { position:relative !important; inset:auto !important; display:block !important; width:100% !important; height:auto !important; max-height:none !important; overflow:visible !important; opacity:1 !important; visibility:visible !important; pointer-events:auto !important; transform:none !important; }
+html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-wrap #yorum-drawer-yazma,
+html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-wrap #yorum-drawer-yazma:not(.rb-form-open),
+html:not(#_):not(#__):not(#___):not(#____) body #yorum-drawer-wrap:not(.open) #yorum-drawer-yazma { position:relative !important; inset:auto !important; display:block !important; width:100% !important; height:auto !important; max-height:none !important; overflow:visible !important; opacity:1 !important; visibility:visible !important; transform:none !important; }

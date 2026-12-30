@@ -609,6 +609,7 @@
       var li = b.closest('li.comment');
       var replies = li && li.querySelector(':scope > .comment-replies');
       if (replies) replies.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      else focusCommentForm(b.getAttribute('data-id') || 0);
       b.setAttribute('aria-expanded', 'true');
       return;
     }

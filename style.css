@@ -6573,3 +6573,72 @@ html body .toc-item .toc-right-wrapper {
   }
   html body .toc-item .toc-right-wrapper { width: 100% !important; }
 }
+
+
+/* ===== Modern defter: yorumlar sayfa akışına yerleşik, sabit açılır kutu kaldırıldı ===== */
+html body #yorum-drawer-overlay,
+html body #yorum-drawer-overlay.open { display:none !important; }
+html body #yorum-drawer-wrap,
+html body #yorum-drawer-wrap.open {
+  position:relative !important; inset:auto !important; z-index:1 !important;
+  display:block !important; width:100% !important; height:auto !important;
+  margin:24px 0 18px !important; padding:0 !important;
+  pointer-events:auto !important; background:transparent !important;
+}
+html body #yorum-drawer {
+  position:relative !important; inset:auto !important; top:auto !important; left:auto !important;
+  translate:none !important; transform:none !important; opacity:1 !important;
+  display:flex !important; flex-direction:column !important;
+  width:100% !important; max-width:none !important; height:auto !important;
+  max-height:none !important; overflow:visible !important;
+  border:0 !important; border-top:2px solid var(--kitap-renk) !important;
+  border-bottom:1px solid rgba(128,0,32,.28) !important; border-radius:0 !important;
+  box-shadow:none !important; background-color:var(--sayfa-arkaplan, #fdf8ee) !important;
+  background-image:linear-gradient(rgba(160,195,230,.20) 1px, transparent 1px) !important;
+  background-size:100% 28px !important;
+  transition:none !important;
+}
+html body #yorum-drawer-handle {
+  position:relative !important; display:flex !important; align-items:center !important;
+  min-height:42px !important; padding:8px 4px !important; margin:0 0 8px !important;
+  color:var(--kitap-renk) !important; background:transparent !important;
+  border:0 !important; border-bottom:1px solid rgba(128,0,32,.22) !important;
+  border-radius:0 !important; box-shadow:none !important;
+}
+html body #yorum-drawer-handle .dh-title { color:var(--kitap-renk) !important; font-size:1.15rem !important; }
+html body #yorum-drawer-handle .dh-count { color:var(--koyu-yesil) !important; }
+html body #yorum-drawer-handle .cmt-topic-chip,
+html body #yorum-drawer-handle .dh-close { display:none !important; }
+html body #yorum-drawer-body {
+  display:block !important; flex:0 0 auto !important; min-height:0 !important;
+  width:100% !important; max-height:none !important; height:auto !important;
+  overflow:visible !important; padding:0 4px 12px !important;
+  background:transparent !important; overscroll-behavior:auto !important;
+}
+html body #yorum-drawer-body > .rb-uyari { display:none !important; }
+html body #yorum-drawer .rb-comment-note {
+  margin:0 0 12px !important; padding:5px 0 8px 28px !important;
+  color:var(--yazi-renk) !important; font:500 .9rem/1.55 var(--font) !important;
+  border:0 !important; background:transparent !important; position:relative !important;
+}
+html body #yorum-drawer .rb-comment-note i { position:absolute; left:4px; top:8px; color:var(--kitap-renk); }
+html body #yorum-drawer #yorum-liste-container,
+html body #yorum-drawer #comment-holder { width:100% !important; max-width:100% !important; box-sizing:border-box !important; }
+html body #yorum-drawer-yazma {
+  position:relative !important; inset:auto !important; top:auto !important; left:auto !important;
+  translate:none !important; transform:none !important; width:100% !important;
+  max-width:100% !important; max-height:none !important; height:auto !important;
+  overflow:visible !important; margin:12px 0 0 !important; padding:0 !important;
+  border:0 !important; border-top:1px solid rgba(128,0,32,.24) !important;
+  background:transparent !important; box-shadow:none !important;
+}
+html body #yorum-drawer-yazma .yorum-drawer-inner { padding:12px 4px !important; }
+html body #yorum-drawer-yazma .rb-form-x { display:none !important; }
+html body #yorum-drawer .comment-prompt { border:0 !important; border-left:2px solid var(--kitap-renk) !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; }
+html body #yorum-drawer .rb-comment-submit,
+html body #yorum-drawer input[type="submit"] { border-radius:0 !important; box-shadow:none !important; }
+@media (max-width:768px) {
+  html body #yorum-drawer-wrap { margin:18px 0 12px !important; }
+  html body #yorum-drawer { width:100% !important; }
+  html body #yorum-drawer-body { padding-left:0 !important; padding-right:0 !important; }
+}

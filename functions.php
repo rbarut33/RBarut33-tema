@@ -168,8 +168,7 @@ function rbarut33_render_comments($comments, $parent = 0, $depth = 1, $tree = nu
         $open = comments_open($c->comment_post_ID);
         $reply = '';
         if ($depth === 1 && ($open || $flat)) {
-            /* ana yorum: sol alttaki "Cevap" düğmesi konuşma balonunu açar; cevap varsa sayı başta */
-            $reply = '<button type="button" class="rb-cv" data-id="' . $id . '" data-name="' . esc_attr($author) . '" aria-expanded="false"><i class="fa-solid fa-comment" aria-hidden="true"></i> ' . ($flat ? count($flat) . ' Cevap' : 'Cevap') . '</button>';
+            $reply = '<button type="button" class="rb-cv" data-id="' . $id . '" aria-expanded="false"><i class="fa-solid fa-comment" aria-hidden="true"></i> ' . ($flat ? count($flat) . ' Yanıtı göster' : 'Yanıtla') . '</button>';
         } elseif ($depth > 1 && $open) {
             $reply = '<button type="button" class="rb-reply comment-reply" data-id="' . $id . '" data-name="' . esc_attr($author) . '"><i class="fa-solid fa-reply" aria-hidden="true"></i> Cevap</button>';
         }

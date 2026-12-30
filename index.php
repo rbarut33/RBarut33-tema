@@ -29,6 +29,11 @@ if (!$rb_current) { $rb_current = 1; }
       <p class="rb-sr-desc"><?php echo $rb_si['snippet']; // phpcs:ignore ?></p>
       <?php endif; ?>
       <div class="toc-middle-content">
+        <?php if (has_post_thumbnail()) : ?>
+        <a class="toc-item-thumbnail-container" href="<?php the_permalink(); ?>" aria-label="<?php echo esc_attr(get_the_title()); ?>">
+          <?php the_post_thumbnail('large', array('class' => 'toc-item-thumbnail', 'loading' => 'lazy', 'decoding' => 'async')); ?>
+        </a>
+        <?php endif; ?>
         <div class="toc-right-wrapper">
           <div class="toc-meta-row">
             <span class="rb-card-progress rb-bdg" aria-label="Okuma durumu"></span>

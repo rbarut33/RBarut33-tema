@@ -567,80 +567,31 @@
         if (j && j.success && holder) { holder.innerHTML = j.data.list; window.dispatchEvent(new CustomEvent('rbcmreload', { detail: j.data })); }
       });
   }
-  /* ---------- cevap balonu: sol alttaki "Cevap" düğmesi, altında konuşma balonu açar ---------- */
-  function balClose() {
-    document.querySelectorAll('.rb-bal:not([hidden]):not(.rb-bal-inline)').forEach(function (b) {
-      b.hidden = true; if (b._btn) b._btn.setAttribute('aria-expanded', 'false');
-    });
+  /* Yorumlar sayfa içinde, tek form üzerinden çalışır. Açılır pencere veya kayan form kullanılmaz. */
+  function focusCommentForm(parentId) {
+    var y = document.getElementById('yorum-drawer-yazma');
+    if (!y) return;
+    var pi = y.querySelector('input[name="comment_parent"]');
+    if (pi) pi.value = String(parentId || 0);
+    y.classList.toggle('rb-mode-reply', !!parentId);
+    document.dispatchEvent(new Event('rb-ctx-refresh'));
+    y.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var ta = y.querySelector('textarea[name="comment"]');
+    if (ta) setTimeout(function () { try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); } }, 250);
   }
-  /* yanıt balonu yorum kutusunun dışında, sayfanın üstünde bağımsız bir balondur: ilk açılışta gövdeye taşınır,
-     düğmenin altına yerleşir, ekrandan taşmaz */
-  function balPlace(bal, btn) {
-    if (bal.parentNode !== document.body) { bal._li = bal.parentNode; document.body.appendChild(bal); }
-    bal._btn = btn;
-    var vw = document.documentElement.clientWidth;
-    /* balon, tek yazma panelinin (klavye üstündeki) hemen üstünde durur; panelin üstüne ya da klavyenin altına geçmez */
-    var yz = document.getElementById('yorum-drawer-yazma'), cy = yz ? yz.getBoundingClientRect().top : (window.visualViewport ? window.visualViewport.height : window.innerHeight);
-    var dr = document.getElementById('yorum-drawer'), dRect = dr ? dr.getBoundingClientRect() : null;
-    var width = dRect && dRect.width ? Math.min(dRect.width, vw - 8) : Math.min(vw - 16, 480);
-    var left = dRect && dRect.width ? Math.round(dRect.left) : Math.max(8, Math.round((vw - width) / 2));
-    left = Math.max(4, Math.min(left, vw - width - 4));
-    bal.classList.add('rb-bal-bottom');
-    bal.style.setProperty('top', 'auto', 'important');
-    bal.style.setProperty('bottom', Math.round(window.innerHeight - cy + 8) + 'px', 'important');
-    bal.style.setProperty('width', width + 'px', 'important');
-    bal.style.setProperty('left', left + 'px', 'important');
-    bal.style.setProperty('max-height', Math.max(160, Math.round(cy - 24)) + 'px', 'important');
-  }
-  /* yanıt yoksa balonda "ilk cevabı sen yaz" ve "Cevap ver" düğmesi çıkar */
-  function ensureFirst(bal) {
-    var old = bal.querySelector('.rb-bal-first'); if (old) old.remove();
-    if (bal.querySelector('.rb-reply')) return;
-    var d = document.createElement('div'); d.className = 'rb-bal-first';
-    var go = logged() ? '<button type="button" class="rb-bal-first-go"><i class="fa-solid fa-comment" aria-hidden="true"></i> Cevap ver</button>' : '<button type="button" class="rb-bal-login">Cevap yazmak için giriş yap</button>';
-    d.innerHTML = '<p>Bu yorumun henüz cevabı yok. İlk cevabı sen yaz.</p>' + go;
-    var head = bal.querySelector('.rb-bal-head'); if (head) head.insertAdjacentElement('afterend', d); else bal.insertBefore(d, bal.firstChild);
-  }
-  /* yanıt: tek ve ortak yazma alanı kullanılır; yanıtın kime gideceği orada tutulur, alan yanıt modunda yeşile döner */
-  /* v1.223: yazma formu sabit değil; "Yorum yap" / "Cevap ver" ile klavyenin üstünde harici panel olarak açılır */
-  /* position:fixed olan form, atalarından biri transform/filter/contain/will-change taşıyorsa ekrana değil o atanın kutusuna bağlanır;
-     bunlar yazma formunun atalarında kapatılır (bir tema ya da eklenti sonradan eklese bile form ekranın altında kalır) */
-  function freeFixed(el) {
-    for (var n = el.parentElement; n && n !== document.documentElement; n = n.parentElement) {
-      var cs = getComputedStyle(n);
-      if ((cs.transform && cs.transform !== 'none') || (cs.filter && cs.filter !== 'none') || (cs.perspective && cs.perspective !== 'none') ||
-          (cs.willChange && /transform|filter|perspective|contain/.test(cs.willChange)) || /layout|paint|strict|content/.test(cs.contain || '') ||
-          (cs.backdropFilter && cs.backdropFilter !== 'none')) {
-        ['transform', 'filter', 'perspective', 'backdrop-filter'].forEach(function (k) { n.style.setProperty(k, 'none', 'important'); });
-        n.style.setProperty('will-change', 'auto', 'important'); n.style.setProperty('contain', 'none', 'important');
-      }
-    }
-  }
-  function openForm() {
-    var y = document.getElementById('yorum-drawer-yazma'); if (!y) return;
-    freeFixed(y);
-    y.classList.add('rb-form-open');
-    panelGeom();
-    if (!y.querySelector('.rb-form-x')) {
-      var x = document.createElement('button'); x.type = 'button'; x.className = 'rb-form-x'; x.setAttribute('aria-label', 'Formu kapat'); x.textContent = '×';
-      x.addEventListener('click', closeForm); y.insertBefore(x, y.firstChild);
-    }
-    var ta = y.querySelector('textarea[name=comment]');
-    if (ta) { try { ta.focus({ preventScroll: true }); } catch (er) { ta.focus(); } }
-  }
-  function closeForm() { var y = document.getElementById('yorum-drawer-yazma'); if (y) y.classList.remove('rb-form-open'); }
-  /* v1.224: iki ayrı kapsayıcı (IIFE) bu işlevleri çağırıyordu; "Yorum yap" düğmesi tanımsız işlev hatası veriyordu, form hiç açılmıyordu */
-  window.rbOpenForm = openForm; window.rbCloseForm = closeForm;
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var y = document.getElementById('yorum-drawer-yazma'); if (y && y.classList.contains('rb-form-open')) closeForm(); } });
-  /* "Yorumlar" düğmesi: yorum bölümüne kaydırır; adres #yorum-yaz ise yazma alanı doğrudan açılır (liste kartındaki "Yorum yaz" bağlantısı) */
+  window.rbOpenForm = function () { focusCommentForm(0); };
+  window.rbCloseForm = function () {};
   function toComments(openIt) {
-    var w = document.getElementById('yorum-drawer-wrap'); if (!w) return;
-    try { w.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (er) { w.scrollIntoView(); }
-    if (openIt) { var y = document.getElementById('yorum-drawer-yazma'), pi = y && y.querySelector('input[name=comment_parent]'); if (pi) pi.value = '0'; document.dispatchEvent(new Event('rb-ctx-refresh')); setTimeout(openForm, 350); }
+    var w = document.getElementById('yorum-drawer-wrap');
+    if (!w) return;
+    w.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (openIt) setTimeout(function () { focusCommentForm(0); }, 250);
   }
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('.yorum-ac-hr .hr-link'); if (!a) return;
-    e.preventDefault(); toComments(false);
+    var a = e.target.closest && e.target.closest('.yorum-ac-hr .hr-link');
+    if (!a) return;
+    e.preventDefault();
+    toComments(false);
   });
   function hashOpen() {
     var h = location.hash;
@@ -648,66 +599,25 @@
     else if (h === '#yorumlar' || h === '#rb-comments') toComments(false);
   }
   window.addEventListener('hashchange', hashOpen);
-  if (document.readyState === 'complete') setTimeout(hashOpen, 200); else window.addEventListener('load', function () { setTimeout(hashOpen, 200); });
-  function balTarget(bal, id, name) {
-    var y = document.getElementById('yorum-drawer-yazma'); if (!y) return;
-    var pi = y.querySelector('input[name=comment_parent]'); if (pi) pi.value = String(id || 0);
-    document.dispatchEvent(new Event('rb-ctx-refresh'));
-    openForm();
-  }
+  if (document.readyState === 'complete') setTimeout(hashOpen, 200);
+  else window.addEventListener('load', function () { setTimeout(hashOpen, 200); });
+
+  /* Ana yorumdaki cevap düğmesi, cevapları aynı akış içinde görünür alana taşır. */
   document.addEventListener('click', function (e) {
-    var t = e.target;
-    var x = t.closest && t.closest('.rb-bal-x'); if (x) { e.preventDefault(); balClose(); return; }
-    var lg = t.closest && t.closest('.rb-bal-login'); if (lg) { var d = document.getElementById('memberDockBtn'); if (d) d.click(); return; }
-    var cv = t.closest && t.closest('.rb-cv');
-    if (cv) {
-      e.preventDefault();
-      var li = cv.closest('li.comment'), bal = cv._bal || (li && li.querySelector(':scope > .rb-bal')); if (!bal) return;
-      cv._bal = bal;
-      var was = !bal.hidden; balClose(); if (was) return;
-      bal.hidden = false; cv.setAttribute('aria-expanded', 'true');
-      balPlace(bal, cv); ensureFirst(bal);
+    var b = e.target.closest && e.target.closest('.rb-cv');
+    if (b) {
+      var li = b.closest('li.comment');
+      var replies = li && li.querySelector(':scope > .comment-replies');
+      if (replies) replies.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      b.setAttribute('aria-expanded', 'true');
       return;
     }
-    var fg = t.closest && t.closest('.rb-bal-first-go');
-    if (fg) { e.preventDefault(); var bf = fg.closest('.rb-bal'); if (bf) balTarget(bf, bf.getAttribute('data-for'), ''); return; }
-    var rp = t.closest && t.closest('.rb-reply');
+    var rp = e.target.closest && e.target.closest('.rb-reply');
     if (rp) {
       e.preventDefault();
-      var bl = rp.closest('.rb-bal'); if (!bl) return;
-      balTarget(bl, rp.getAttribute('data-id'), rp.getAttribute('data-name'));
-      return;
+      focusCommentForm(rp.getAttribute('data-id') || 0);
     }
-    if (!(t.closest && t.closest('.rb-bal'))) balClose();
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') balClose(); });
-  function balReplaceAll() {
-    document.querySelectorAll('.rb-bal:not([hidden])').forEach(function (b) { if (b._btn) balPlace(b, b._btn); });
-  }
-  window.addEventListener('resize', balReplaceAll);
-  /* yazma paneli sayfa genişliğindedir; sağ ve sol kenardaki düğmeler için yer bırakılır */
-  function panelGeom() {
-    var root = document.documentElement, vw = root.clientWidth;
-    var side = parseFloat(getComputedStyle(root).getPropertyValue('--rb-cm-side')) || 46;
-    var mc = document.querySelector('.main-container'), mw = mc ? mc.getBoundingClientRect().width : vw * 0.95;
-    var w = Math.round(Math.max(200, Math.min(mw, vw - 2 * side)));
-    root.style.setProperty('--rb-pw', w + 'px');
-    root.style.setProperty('--rb-pl', Math.round((vw - w) / 2) + 'px');
-    var y = document.getElementById('yorum-drawer-yazma');
-    if (y) root.style.setProperty('--rb-ph', Math.round(y.offsetHeight + 12) + 'px');
-  }
-  window.addEventListener('resize', panelGeom);
-  panelGeom();
-  function kbSync() {
-    var vv = window.visualViewport; if (!vv) return;
-    var kb = Math.max(0, Math.round(window.innerHeight - (vv.offsetTop + vv.height)));
-    document.documentElement.style.setProperty('--rb-kb', kb + 'px');
-    document.documentElement.classList.toggle('rb-kb-on', kb > 40);
-  }
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', function () { kbSync(); panelGeom(); balReplaceAll(); });
-    window.visualViewport.addEventListener('scroll', function () { kbSync(); balReplaceAll(); });
-  }
   /* yanıtın yanındaki ok: yanıtlanan yoruma git */
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('.rb-to'); if (!a) return;
@@ -1215,16 +1125,6 @@
     }
   }
   document.addEventListener('rb-ctx-refresh', function () { ctxBar(); });
-  /* "Yorum yap" düğmesi: liste başında durur, yazma alanını yorum moduna alıp odaklar (klavye açılır) */
-  function newBtn() {
-    var h = document.getElementById('comment-holder'); if (!h || h.querySelector(':scope > .rb-new-cm')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'rb-new-cm';
-    b.innerHTML = '<i class="fa-solid fa-pen" aria-hidden="true"></i> Yorum yap';
-    b.addEventListener('click', function () { var y = document.getElementById('yorum-drawer-yazma'); if (!y) return; var pi = y.querySelector('input[name=comment_parent]'); if (pi) pi.value = '0'; document.dispatchEvent(new Event('rb-ctx-refresh')); if (window.rbOpenForm) window.rbOpenForm(); });
-    h.insertBefore(b, h.firstChild);
-  }
-  newBtn();
-  window.addEventListener('rbcmreload', newBtn);
   var mo = new MutationObserver(function () { var d = document.getElementById('yorum-drawer'); if (d && d.classList.contains('open')) ctxBar(); });
   function watch() {
     var d = document.getElementById('yorum-drawer');

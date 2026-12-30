@@ -128,7 +128,7 @@
         <button class="dh-close" type="button" aria-label="Kapat">&#10005;</button>
       </div>
       <div id="yorum-drawer-body">
-        <div class="yorum-drawer-inner rb-uyari"><div class="comment-prompt"><strong><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Konu: <?php echo esc_html($rb_title); ?></strong><br>Bu yorum bölümü yalnızca yukarıdaki konu ile ilgili yorumlara açıktır. Konu dışı, reklam içerikli veya topluluk kurallarını ihlal eden yorumlar kaldırılacaktır.</div></div>
+        <p class="rb-comment-note"><i class="fa-solid fa-pen-line" aria-hidden="true"></i> Bu yazı hakkındaki görüş ve sorularınızı aşağıya bırakabilirsiniz.</p>
         <?php comments_template(); ?>
       </div>
     </div>

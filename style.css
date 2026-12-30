@@ -6516,3 +6516,60 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) body .toc-it
 /* v1.226: WordPress'in kendi yüz ifadeleri (wp-includes/images/smilies) ve yükleniyor gif'i */
 img.wp-smiley, img.emoji { display: inline-block !important; width: 1.15em !important; height: 1.15em !important; margin: 0 .1em !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; vertical-align: -.2em; background: none !important; }
 .rb-wp-spin { display: block; margin: 8px auto; width: 20px; height: 20px; }
+
+
+/* Ana sayfa ve yazı listeleri: öne çıkarılan görsel 16:9 */
+html body .toc-item .toc-item-thumbnail-container {
+  display: block !important;
+  flex: 0 0 32% !important;
+  width: 32% !important;
+  max-width: 360px !important;
+  min-width: 0 !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9 !important;
+  margin: 4px 14px 6px 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  align-self: flex-start !important;
+}
+html body .toc-item .toc-item-thumbnail-container .toc-item-thumbnail {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: 16 / 9 !important;
+  object-fit: cover !important;
+  border-radius: 0 !important;
+}
+html body .toc-item .toc-middle-content {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 0 !important;
+}
+html body .toc-item .toc-right-wrapper {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+@media (max-width: 768px) {
+  html body .toc-item .toc-middle-content { display: block !important; }
+  html body .toc-item .toc-item-thumbnail-container {
+    display: block !important;
+    float: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    margin: 6px 0 8px !important;
+  }
+  html body .toc-item .toc-item-thumbnail-container .toc-item-thumbnail {
+    width: 100% !important;
+    height: 100% !important;
+    aspect-ratio: 16 / 9 !important;
+    object-fit: cover !important;
+  }
+  html body .toc-item .toc-right-wrapper { width: 100% !important; }
+}

@@ -84,10 +84,12 @@ function rbarut33_theme_update_now() {
     $skin = new Automatic_Upgrader_Skin();
     $upgrader = new Theme_Upgrader($skin);
     $package = 'https://github.com/' . RBARUT33_THEME_REPO . '/archive/refs/heads/main.zip';
-    $result = $upgrader->upgrade(get_stylesheet(), array(
+    $result = $upgrader->run(array(
         'package' => $package,
+        'destination' => trailingslashit(get_theme_root()) . get_stylesheet(),
         'clear_destination' => true,
-        'clear_working' => true
+        'clear_working' => true,
+        'hook_extra' => array('type' => 'theme', 'action' => 'update', 'theme' => get_stylesheet())
     ));
     if (is_wp_error($result) || !$result) {
         wp_safe_redirect(add_query_arg('rb_update', 'failed', admin_url('themes.php?page=rbarut33-theme-updates')));

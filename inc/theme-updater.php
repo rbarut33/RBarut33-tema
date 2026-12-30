@@ -30,7 +30,22 @@ add_action('admin_menu', 'rbarut33_theme_update_menu');
 
 function rbarut33_theme_update_page() {
     if (!current_user_can('update_themes')) return;
+    if (!empty($_GET['rb_check'])) {
+        check_admin_referer('rb_theme_check');
+        delete_transient('rbarut33_theme_remote_commit');
+    }
     $remote = rbarut33_theme_remote_commit();
+    if (!empty($_GET['rb_update'])) {
+        $state = sanitize_key(wp_unslash($_GET['rb_update']));
+        $messages = array(
+            'success' => array('success', 'Tema GitHub deposundan güncellendi.'),
+            'failed' => array('error', 'Güncelleme tamamlanamadı. Sunucunun ZIP indirme ve dosya yazma izinlerini kontrol edin.'),
+            'check-error' => array('error', 'GitHub sürüm bilgisi alınamadı; bağlantıyı kontrol edip yeniden deneyin.')
+        );
+        if (isset($messages[$state])) {
+            echo '<div class="notice notice-' . esc_attr($messages[$state][0]) . '"><p>' . esc_html($messages[$state][1]) . '</p></div>';
+        }
+    }
     $installed = (string) get_option('rbarut33_theme_installed_commit', '');
     $theme = wp_get_theme();
     echo '<div class="wrap"><h1>Modern Defter Tema Güncellemeleri</h1>';
@@ -69,12 +84,10 @@ function rbarut33_theme_update_now() {
     $skin = new Automatic_Upgrader_Skin();
     $upgrader = new Theme_Upgrader($skin);
     $package = 'https://github.com/' . RBARUT33_THEME_REPO . '/archive/refs/heads/main.zip';
-    $result = $upgrader->run(array(
+    $result = $upgrader->upgrade(get_stylesheet(), array(
         'package' => $package,
-        'destination' => get_theme_root(),
         'clear_destination' => true,
-        'clear_working' => true,
-        'hook_extra' => array('type' => 'theme', 'action' => 'update', 'theme' => get_stylesheet())
+        'clear_working' => true
     ));
     if (is_wp_error($result) || !$result) {
         wp_safe_redirect(add_query_arg('rb_update', 'failed', admin_url('themes.php?page=rbarut33-theme-updates')));
